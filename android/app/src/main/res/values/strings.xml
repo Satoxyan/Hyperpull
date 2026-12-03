@@ -37,4 +37,8 @@
     <string name="settings_ambient_flow_disabled">Disabled</string>
     <string name="settings_ambient_flow_pause_restore">Pause restores default background</string>
     <string name="settings_ambient_flow_pause_restore_summary">Stop the flow while playback is paused</string>
+    <string name="settings_island_section">Super Island media card</string>
+    <string name="settings_island_ambient_flow">Ambient flow</string>
+    <string name="settings_island_ambient_flow_default">Dynamic (default)</string>
+    <string name="settings_island_ambient_flow_cover_color">Dynamic (cover color)</string>
 </resources>
