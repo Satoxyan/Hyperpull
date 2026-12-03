@@ -197,4 +197,6 @@ HyperPull is licensed under the GNU General Public License v3.0 (GPL-3.0).
 
 The media-notification-card hooks and renderers are ported from
 [juren233/HyperLyrics-Enhanced](https://github.com/juren233/HyperLyrics-Enhanced)
-(commit `5c6d3ea`), Copyright 2026 juren233, also GPL-3.0.
+(commit `5c6d3ea`), Copyright 2026 juren233 and contributors, under their
+original GPL-3.0 and Apache-2.0 licenses. Individual Apache-2.0 files keep
+their original headers.
