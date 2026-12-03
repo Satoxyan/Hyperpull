@@ -190,3 +190,11 @@ system files are modified.
 - [HyperTweak](https://github.com/TakeKazeX/HyperTweak) and
   [HyperLyric](https://github.com/limczhh/HyperLyric) — reference for the media
   island mini-window whitelist gate and its plugin ClassLoader.
+
+## License
+
+HyperPull is licensed under the GNU General Public License v3.0 (GPL-3.0).
+
+The media-notification-card hooks and renderers are ported from
+[juren233/HyperLyrics-Enhanced](https://github.com/juren233/HyperLyrics-Enhanced)
+(commit `5c6d3ea`), Copyright 2026 juren233, also GPL-3.0.

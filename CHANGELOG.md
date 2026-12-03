@@ -3,6 +3,11 @@
 Feature history for HyperPull. Versions before 0.3.0 are documented from the
 existing release notes.
 
+## Unreleased
+
+- Add an LSPosed settings screen and notification-center media card customization.
+- License HyperPull under GPL-3.0 and credit HyperLyrics-Enhanced.
+
 ## 0.4.0
 
 - Unlocked the media Super Island's pull-to-floating-window gesture for every
