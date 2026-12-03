@@ -10,6 +10,7 @@ class HyperPullModule : XposedModule() {
         if (param.packageName != "com.android.systemui") return
         log(android.util.Log.INFO, "HyperPull", "loaded in ${param.packageName}")
         MiniWindowWhitelistHook.install(this, param.defaultClassLoader)
+        IslandWhitelistHook.install(this)
     }
 
     override fun onSystemServerStarting(param: SystemServerStartingParam) {
