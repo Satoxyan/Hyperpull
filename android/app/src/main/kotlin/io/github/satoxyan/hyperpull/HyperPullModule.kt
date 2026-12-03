@@ -52,6 +52,7 @@ class HyperPullModule : XposedModule() {
         }.onFailure {
             HookLogger.e("HyperPull", "island expanded media hooks failed: ${it.message}")
         }
+        IslandExpandedMediaViewHooker.installOnClassLoaderCreation(this)
     }
 
     override fun onSystemServerStarting(param: SystemServerStartingParam) {

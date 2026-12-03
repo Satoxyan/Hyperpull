@@ -28,6 +28,38 @@ internal object IslandExpandedMediaViewHooker {
         installMiniBar(module, cl)
     }
 
+    /**
+     * `miui.systemui.plugin` is loaded as a dex plugin inside the SystemUI process, so it
+     * usually has no `PackageLoaded` callback of its own. Catch every plugin class loader
+     * once the fake island view class becomes resolvable.
+     */
+    fun installOnClassLoaderCreation(module: XposedModule) {
+        runCatching {
+            val classLoaderClass = Class.forName("dalvik.system.BaseDexClassLoader")
+            classLoaderClass.declaredConstructors.forEach { constructor ->
+                module.deoptimize(constructor)
+                module.hook(constructor).intercept(ClassLoaderCreatedHook(module))
+            }
+            HookLogger.d(TAG, "已 Hook BaseDexClassLoader 构造，用于捕捉岛插件")
+        }.onFailure { error ->
+            HookLogger.w(TAG, "跳过岛插件类加载 Hook: ${error.message}")
+        }
+    }
+
+    private class ClassLoaderCreatedHook(private val module: XposedModule) : Hooker {
+        override fun intercept(chain: Chain): Any? {
+            if (SystemUiHookLifetime.retired) return chain.proceed()
+            val result = chain.proceed()
+            val cl = chain.thisObject as? ClassLoader ?: return result
+            if (cl in hookedClassLoaders) return result
+            if (runCatching { cl.loadClass(IslandExpandedMediaAmbientFlowHooker.FAKE_CONTENT_VIEW_CLASS) }.isFailure) return result
+            runCatching { install(module, cl) }.onFailure { error ->
+                HookLogger.w(TAG, "岛插件类加载后安装 Hook 失败: ${error.message}")
+            }
+            return result
+        }
+    }
+
     private fun installFakeTransition(module: XposedModule, cl: ClassLoader) {
         runCatching {
             val fakeViewClass = cl.loadClass(
