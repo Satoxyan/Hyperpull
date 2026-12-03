@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">HyperPull</string>
     <string name="module_description">Pulls any notification into a HyperOS floating window and unlocks the freeform window limit.</string>
+    <string name="settings_title">Media Notification Card</string>
+    <string name="settings_summary">Changes apply immediately. Restart System UI after updating the module.</string>
 </resources>
