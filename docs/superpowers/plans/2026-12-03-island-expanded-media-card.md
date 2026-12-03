@@ -43,7 +43,7 @@
 - Test `android/app/src/test/kotlin/io/github/satoxyan/hyperpull/settings/MediaCardValuesTest.kt`
 - Test `android/app/src/test/kotlin/io/github/satoxyan/hyperpull/mediacard/MediaCardRefreshTargetsTest.kt`
 
-- [ ] **Step 1: Add keys and values.** Exact names and numbers:
+- [x] **Step 1: Add keys and values.** Exact names and numbers:
 
 ```kotlin
 const val KEY_HOOK_ISLAND_EXPANDED_MEDIA_CARD_THEME = "hyperpull_island_media_card_theme"
@@ -86,7 +86,7 @@ const val DEFAULT_HOOK_ISLAND_EXPANDED_MEDIA_SOFT_COVER_TONE = MEDIA_SOFT_COVER_
 const val DEFAULT_HOOK_ISLAND_EXPANDED_MEDIA_AMBIENT_FLOW_MODE = ISLAND_EXPANDED_MEDIA_AMBIENT_FLOW_MODE_DEFAULT
 ```
 
-- [ ] **Step 2: Add `MediaCardValues` lists and clamp helpers.**
+- [x] **Step 2: Add `MediaCardValues` lists and clamp helpers.**
 
 ```kotlin
 val ISLAND_COVER_STYLES = listOf(
@@ -112,20 +112,20 @@ val ISLAND_AMBIENT_FLOW_MODES = listOf(
 ```
 `clampTheme`, `clampCoverStyle`, `clampBackgroundStyle`, `clampBlur`, `clampSoftCoverTone`, `clampAmbientFlowMode` already fit both card families.
 
-- [ ] **Step 3: Route island keys.**
+- [x] **Step 3: Route island keys.**
   - `CARD_THEME`: island card theme key, island ambient flow mode key.
   - `BACKGROUND`: island background style, blur, color animation, auto invert, soft cover tone.
   - `COVER`: island cover style, hide cover source, hide device switch.
 
-- [ ] **Step 4: Dispatch island refreshes in `MediaCardRefreshPolicy`** (same `mainHandler.post`):
+- [x] **Step 4: Dispatch island refreshes in `MediaCardRefreshPolicy`** (same `mainHandler.post`):
   - `CARD_THEME` → `Notification...refreshCardTheme()` **and** `IslandExpandedMediaAmbientFlowHooker.refreshCardTheme()`.
   - `BACKGROUND` → both `refreshBackgroundStyle()`.
   - `COVER` → `NotificationMediaCoverStyleHooker.refresh()` **and** `IslandExpandedMediaAmbientFlowHooker.refreshMediaElements()`.
   - `AMBIENT_FLOW` → notification `refreshAmbientFlow()` only (island flow keys map to `CARD_THEME`).
 
-- [ ] **Step 5: Extend tests.** Add assertions that every island key routes to the expected target and that island option lists contain the exact documented values (`ISLAND_AMBIENT_FLOW_MODES == listOf(0, 2, 3, 1)`).
+- [x] **Step 5: Extend tests.** Add assertions that every island key routes to the expected target and that island option lists contain the exact documented values (`ISLAND_AMBIENT_FLOW_MODES == listOf(0, 2, 3, 1)`).
 
-- [ ] **Step 6: Run** `./gradlew :app:testDebugUnitTest --tests '*MediaCardValuesTest' --tests '*MediaCardRefreshTargetsTest'` and commit.
+- [x] **Step 6: Run** `./gradlew :app:testDebugUnitTest --tests '*MediaCardValuesTest' --tests '*MediaCardRefreshTargetsTest'` and commit.
 
 ---
 
@@ -135,14 +135,14 @@ val ISLAND_AMBIENT_FLOW_MODES = listOf(
 - Modify `android/app/src/main/kotlin/io/github/satoxyan/hyperpull/ui/MediaCardSettingsScreen.kt`
 - Modify `android/app/src/main/res/values/strings.xml`
 
-- [ ] **Step 1: Add strings** (MIUI-style English; reuse existing notification strings where identical):
+- [x] **Step 1: Add strings** (MIUI-style English; reuse existing notification strings where identical):
   - `settings_island_section` = "Super Island media card"
   - `settings_island_ambient_flow` = "Ambient flow"
   - `settings_island_ambient_flow_default` = "Dynamic (default)"
   - `settings_island_ambient_flow_cover_color` = "Dynamic (cover color)"
   - Reuse: `settings_cover_style`, cover option strings, hide-cover/device strings, `settings_background_style` and background option strings, `settings_card_theme` and theme options, `settings_background_color_animation`, `settings_background_blur`, `settings_background_auto_invert`, `settings_soft_cover_tone` and tone options, `settings_ambient_flow_custom_full`, `settings_ambient_flow_disabled`.
 
-- [ ] **Step 2: Add a new `item(key = "island_expanded_media")`** after the notification `background` item, mirroring `/tmp/opencode/hle/.../island/IslandExpandedMediaCardSection.kt`:
+- [x] **Step 2: Add a new `item(key = "island_expanded_media")`** after the notification `background` item, mirroring `/tmp/opencode/hle/.../island/IslandExpandedMediaCardSection.kt`:
   - Card 1: cover style dropdown, hide cover source switch, hide device switch switch.
   - Card 2: background style dropdown.
   - If background style is `ISLAND...DEFAULT`: card theme dropdown + island ambient flow dropdown (options in `ISLAND_AMBIENT_FLOW_MODES` order: Default, Cover color, Custom full, Disabled).
@@ -150,9 +150,9 @@ val ISLAND_AMBIENT_FLOW_MODES = listOf(
   - Use plain `if`/`Column`, not `AnimatedVisibility`.
   - Default island card theme is `ALWAYS_DARK`; load/clamp with the constants above.
 
-- [ ] **Step 3: Persist** every change through `MediaCardPrefs.putInt/putBoolean` with the island key. Local state uses `remember` exactly like the notification section.
+- [x] **Step 3: Persist** every change through `MediaCardPrefs.putInt/putBoolean` with the island key. Local state uses `remember` exactly like the notification section.
 
-- [ ] **Step 4: Verify** `./gradlew :app:assembleDebug` and commit.
+- [x] **Step 4: Verify** `./gradlew :app:assembleDebug` and commit.
 
 ---
 
@@ -172,8 +172,8 @@ val ISLAND_AMBIENT_FLOW_MODES = listOf(
 | `mediacard/island/IslandExpandedMediaElementController.kt` | Verbatim + import rewrite; no lyric refs. |
 | `mediacard/island/AmbientFlowRelease.kt` | Verbatim. |
 
-- [ ] **Step 1:** Copy each file, then apply the porting rules. Keep original copyright headers.
-- [ ] **Step 2:** `./gradlew :app:compileDebugKotlin` must pass (the files may be unused at this point). Commit.
+- [x] **Step 1:** Copy each file, then apply the porting rules. Keep original copyright headers.
+- [x] **Step 2:** `./gradlew :app:compileDebugKotlin` must pass (the files may be unused at this point). Commit.
 
 ---
 
@@ -181,9 +181,9 @@ val ISLAND_AMBIENT_FLOW_MODES = listOf(
 
 **Create** `android/app/src/main/kotlin/io/github/satoxyan/hyperpull/mediacard/island/IslandExpandedAmbientFlowNativeApi.kt` from `/tmp/opencode/hle/.../IslandExpandedAmbientFlowNativeApi.kt` (980 lines).
 
-- [ ] **Step 1:** Copy with the porting rules.
-- [ ] **Step 2:** Remove the unused `IslandAlbumCoverStyleHooker` import. Replace `HookEntry` references and no others.
-- [ ] **Step 3:** Verify `IslandExpandedMediaLightBackgroundPolicy`, `IslandExpandedMediaBionicsProfile`, `IslandExpandedMediaNotificationGlassProfile` all resolve. Compile. Commit.
+- [x] **Step 1:** Copy with the porting rules.
+- [x] **Step 2:** Remove the unused `IslandAlbumCoverStyleHooker` import. Replace `HookEntry` references and no others.
+- [x] **Step 3:** Verify `IslandExpandedMediaLightBackgroundPolicy`, `IslandExpandedMediaBionicsProfile`, `IslandExpandedMediaNotificationGlassProfile` all resolve. Compile. Commit.
 
 ---
 
@@ -191,10 +191,10 @@ val ISLAND_AMBIENT_FLOW_MODES = listOf(
 
 **Create** `android/app/src/main/kotlin/io/github/satoxyan/hyperpull/mediacard/island/background/IslandExpandedMediaBackgroundController.kt` from `/tmp/opencode/hle/.../background/IslandExpandedMediaBackgroundController.kt` (891 lines).
 
-- [ ] **Step 1:** Copy with the porting rules.
-- [ ] **Step 2:** Replace `prefs` getter with `MediaCardRuntime.prefs`; delete `module`/`initialize`.
-- [ ] **Step 3:** `currentStyle`, `currentSoftCoverTone`, `currentBlurAmount`, `currentAutoInvert`, `currentColorAnimation` now read island keys via `MediaCardConstants` (already aliased as `RootConstants`).
-- [ ] **Step 4:** Compile. Commit.
+- [x] **Step 1:** Copy with the porting rules.
+- [x] **Step 2:** Replace `prefs` getter with `MediaCardRuntime.prefs`; delete `module`/`initialize`.
+- [x] **Step 3:** `currentStyle`, `currentSoftCoverTone`, `currentBlurAmount`, `currentAutoInvert`, `currentColorAnimation` now read island keys via `MediaCardConstants` (already aliased as `RootConstants`).
+- [x] **Step 4:** Compile. Commit.
 
 ---
 
@@ -202,11 +202,11 @@ val ISLAND_AMBIENT_FLOW_MODES = listOf(
 
 **Create** `android/app/src/main/kotlin/io/github/satoxyan/hyperpull/mediacard/island/IslandExpandedAmbientFlowTheme.kt` from `/tmp/opencode/hle/.../IslandExpandedAmbientFlowTheme.kt` (945 lines).
 
-- [ ] **Step 1:** Copy with porting rules.
-- [ ] **Step 2:** Remove unused `IslandAlbumCoverStyleHooker` import.
-- [ ] **Step 3:** Delete `onIslandAlbumIconUpdated` and `applyCoverPalette` (only the removed lyric island icon hook calls them). Keep `scheduleCoverColors` — it is the binder-artwork path and still drives cover-color mode.
-- [ ] **Step 4:** Keep `refreshCardTheme`, `refreshBackgroundStyle`, `refreshAmbientFlow`, `refreshMediaElements`, fake-transition helpers, light-theme helpers, and the ambient-flow view builders.
-- [ ] **Step 5:** Compile. Commit.
+- [x] **Step 1:** Copy with porting rules.
+- [x] **Step 2:** Remove unused `IslandAlbumCoverStyleHooker` import.
+- [x] **Step 3:** Delete `onIslandAlbumIconUpdated` and `applyCoverPalette` (only the removed lyric island icon hook calls them). Keep `scheduleCoverColors` — it is the binder-artwork path and still drives cover-color mode.
+- [x] **Step 4:** Keep `refreshCardTheme`, `refreshBackgroundStyle`, `refreshAmbientFlow`, `refreshMediaElements`, fake-transition helpers, light-theme helpers, and the ambient-flow view builders.
+- [x] **Step 5:** Compile. Commit.
 
 ---
 
@@ -214,15 +214,15 @@ val ISLAND_AMBIENT_FLOW_MODES = listOf(
 
 **Create** `android/app/src/main/kotlin/io/github/satoxyan/hyperpull/mediacard/island/IslandExpandedMediaAmbientFlowHooker.kt` from `/tmp/opencode/hle/.../IslandExpandedMediaAmbientFlowHooker.kt` (605 lines).
 
-- [ ] **Step 1:** Copy with porting rules.
-- [ ] **Step 2:** Delete lyric/AOD integration:
+- [x] **Step 1:** Copy with porting rules.
+- [x] **Step 2:** Delete lyric/AOD integration:
   - Remove `LyriconDataBridge` import and the `rendererOwns` branches in `BinderHook` and `schedulePauseRecheck` (no lyric renderer exists).
   - Remove `IslandAlbumCoverStyleHooker.onPlaybackStateChanged(...)` calls and, because they are now the only consumer, remove `lastPlaybackBinder`, `playbackBinderFirstSeenAt`, `isRecentPlaybackBinder`, `schedulePauseRecheck`, `BINDER_SWITCH_GRACE_MS`, and `mainHandler`.
   - Remove `IslandBackgroundTraceDiagnostics` import and its `event(...)` calls inside `MiniBarUpdateHook` and `BackgroundUpdateHook`.
   - Remove `iconColorRequest`/`iconColorToken`/`iconColorPalette` fields and their reset lines in `releaseAll` (their only consumer was the removed `onIslandAlbumIconUpdated`).
-- [ ] **Step 3:** Delete the `module` field, the `prefs` getter replacement per porting rule, and `initialize`. `hook(module, classLoader)` still installs binder/bg-view/seekbar hooks and must leave `nativeApi` set.
-- [ ] **Step 4:** Keep `releaseAll`, fake-flow state fields, theme state fields, and all hooks (`BinderHook`, `PlaybackStartHook`, `ForegroundColorsHook`, `HeadGlowUpdateHook`, `BackgroundUpdateHook`, `ExpandedVisibilityHook`, `ClosingToExpandedHook`, `MiniBarUpdateHook`).
-- [ ] **Step 5:** Compile. Commit.
+- [x] **Step 3:** Delete the `module` field, the `prefs` getter replacement per porting rule, and `initialize`. `hook(module, classLoader)` still installs binder/bg-view/seekbar hooks and must leave `nativeApi` set.
+- [x] **Step 4:** Keep `releaseAll`, fake-flow state fields, theme state fields, and all hooks (`BinderHook`, `PlaybackStartHook`, `ForegroundColorsHook`, `HeadGlowUpdateHook`, `BackgroundUpdateHook`, `ExpandedVisibilityHook`, `ClosingToExpandedHook`, `MiniBarUpdateHook`).
+- [x] **Step 5:** Compile. Commit.
 
 Expected: after this task the only unresolved references are the fake-transition installer functions and the island media installer, added next.
 
@@ -232,31 +232,31 @@ Expected: after this task the only unresolved references are the fake-transition
 
 **Create** `android/app/src/main/kotlin/io/github/satoxyan/hyperpull/mediacard/island/IslandExpandedMediaViewHooker.kt`:
 
-- [ ] **Step 1:** Port the theme/visibility subset of `/tmp/opencode/hle/.../root/island/FakeIslandTransitionHooker.kt`:
+- [x] **Step 1:** Port the theme/visibility subset of `/tmp/opencode/hle/.../root/island/FakeIslandTransitionHooker.kt`:
   - `TrackingStartHook`: run `chain.proceed()`, then `applyFakeTransitionTheme(fakeView)`.
   - `PrepareVisibleHook`: run `chain.proceed()`, then `restoreFakeTransitionTheme(fakeView)`.
   - `VisibilityHook`: before `proceed()` when visibility == `VISIBLE`, call `restoreFakeTransitionTheme(fakeView)`; after `proceed()` when visibility == `INVISIBLE`, call `restoreFakeTransitionTheme(fakeView)`.
   - Skip `StateChangedHook` (it only synchronized the removed lyric gradient cover), `FakeIslandTransitionState`, and all `IslandTextHookerSupport` calls.
-- [ ] **Step 2:** Add an `install(module, cl)` that loads these classes and installs:
+- [x] **Step 2:** Add an `install(module, cl)` that loads these classes and installs:
   - `DynamicIslandContentFakeView`: `onTrackingFakeViewStart()` and `updateViewStateWhenOpenAnimStart()` (both no-arg), `setVisibility(int)` declared on the fake class.
   - `DynamicIslandBaseContentView`: `updateMiniBar(1 param)`, `updateBackgroundBg(View, boolean)`.
   - `DynamicIslandExpandedView`: `onVisibilityChanged(View, int)`.
   - `DynamicIslandContentFakeView`: `setClosingToExpanded(boolean, boolean)`.
   - Wrap each group in `runCatching` + `HookLogger.w` so a missing class on an older build does not break the other groups. Use `deoptimize` before each hook and `isAccessible = true` for non-public methods.
-- [ ] **Step 3:** In `HyperPullModule`:
+- [x] **Step 3:** In `HyperPullModule`:
   - Keep the existing `com.android.systemui` branch. Add `IslandExpandedMediaAmbientFlowHooker.hook(this, param.defaultClassLoader)` there.
   - Add a `miui.systemui.plugin` branch that calls `IslandExpandedMediaViewHooker.install(this, param.defaultClassLoader)`.
   - Guard both with `runCatching` + `HookLogger.e` so a missing class does not abort the rest of `onPackageLoaded`.
-- [ ] **Step 4:** Add `miui.systemui.plugin` to `android/app/src/main/resources/META-INF/xposed/scope.list` (keep existing entries).
-- [ ] **Step 5:** Compile and run the unit suite. Commit.
+- [x] **Step 4:** Add `miui.systemui.plugin` to `android/app/src/main/resources/META-INF/xposed/scope.list` (keep existing entries).
+- [x] **Step 5:** Compile and run the unit suite. Commit.
 
 ---
 
 ## Task 9: Final verification and signed APK
 
-- [ ] **Step 1:** `cd android && ./gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon --console=plain` → BUILD SUCCESSFUL.
-- [ ] **Step 2:** Sign exactly as the previous plan (build-tools 37.0.0, `~/.local/keystores/hyperpull-release.jks` + `hyperpull-keystore.properties`), output `/home/syoxide/HyperPull-media-card-test.apk`, then `apksigner verify --print-certs` and `sha256sum`.
-- [ ] **Step 3:** Commit any remaining changes. Record the APK hash and device checklist in `.superpowers/sdd/2026-12-03-island-expanded-media-card/progress.md`:
+- [x] **Step 1:** `cd android && ./gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon --console=plain` → BUILD SUCCESSFUL.
+- [x] **Step 2:** Sign exactly as the previous plan (build-tools 37.0.0, `~/.local/keystores/hyperpull-release.jks` + `hyperpull-keystore.properties`), output `/home/syoxide/HyperPull-media-card-test.apk`, then `apksigner verify --print-certs` and `sha256sum`.
+- [x] **Step 3:** Commit any remaining changes. Record the APK hash and device checklist in `.superpowers/sdd/2026-12-03-island-expanded-media-card/progress.md`:
   - Enable HyperPull in LSPosed, scope SystemUI + `miui.systemui.plugin`, reboot.
   - Open a media player; pull down the Super Island expanded card.
   - Check cover styles, background styles (default/cover art/blur/radial/linear/soft), blur slider, auto-invert, color animation, ambient flow modes, card theme.
@@ -265,9 +265,9 @@ Expected: after this task the only unresolved references are the fake-transition
 
 ## Self-check
 
-- [ ] Island settings match the reference option order and defaults.
-- [ ] Island card theme default is Always dark, not Follow system.
-- [ ] Island ambient flow values are `0,2,3,1` in the UI; notification values stay `1,2,3,0`.
-- [ ] No lyric/AOD imports remain in `mediacard/island`.
-- [ ] Both loaders are covered: main SystemUI for the media binder, `miui.systemui.plugin` for island views.
-- [ ] Every island preference key has a refresh route.
+- [x] Island settings match the reference option order and defaults.
+- [x] Island card theme default is Always dark, not Follow system.
+- [x] Island ambient flow values are `0,2,3,1` in the UI; notification values stay `1,2,3,0`.
+- [x] No lyric/AOD imports remain in `mediacard/island`.
+- [x] Both loaders are covered: main SystemUI for the media binder, `miui.systemui.plugin` for island views.
+- [x] Every island preference key has a refresh route.
