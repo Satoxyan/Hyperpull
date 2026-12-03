@@ -3,10 +3,20 @@
 Feature history for HyperPull. Versions before 0.3.0 are documented from the
 existing release notes.
 
-## Unreleased
+## 0.7.0
 
-- Add an LSPosed settings screen and notification-center media card customization.
-- License HyperPull under GPL-3.0 and credit HyperLyrics-Enhanced.
+- Added an LSPosed settings screen (no launcher icon) with media card
+  customization for the notification center and the Super Island expanded card.
+- Ported HyperLyrics-Enhanced's notification-center media card: cover styles,
+  background styles (cover art, blurred cover, radial/linear gradient, soft
+  cover), blur amount, auto-invert, color animation, card theme, and ambient
+  flow.
+- Ported the Super Island expanded media card with the same cover/background
+  options plus island-specific card theme and ambient flow modes.
+- Settings changes apply live to SystemUI and the `miui.systemui.plugin` without
+  reopening SystemUI.
+- Licensed HyperPull under GPL-3.0 and credited HyperLyrics-Enhanced. Ported
+  Apache-2.0 files keep their original headers.
 
 ## 0.4.0
 

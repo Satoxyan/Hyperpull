@@ -16,6 +16,12 @@ no bar is added to notifications sitting in the shade.
 This is an Xposed module for LSPosed (libxposed API 102). It does not draw or
 replace anything; it only widens the app whitelists behind the existing gestures.
 
+Since 0.7.0 it also ships an LSPosed settings screen for the media cards. The
+notification-center card and the Super Island expanded card can use custom cover
+styles, background styles (cover art, blurred cover, gradients, soft cover),
+blur, auto-invert, color animation, card theme, and ambient flow. Changes apply
+live without reopening SystemUI.
+
 Since 0.4.0 it also unlocks the media Super Island's pull-to-float gesture. The
 gate lives in the SystemUI plugin,
 `NotificationSettingsManager.mediaIslandSupportMiniWindow(pkg)`, and only accepts
