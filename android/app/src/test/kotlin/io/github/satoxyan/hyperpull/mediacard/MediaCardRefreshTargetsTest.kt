@@ -48,6 +48,43 @@ class MediaCardRefreshTargetsTest {
         }
     }
 
+    @Test fun routesIslandCardAndBackgroundKeys() {
+        listOf(
+            MediaCardConstants.KEY_HOOK_ISLAND_EXPANDED_MEDIA_CARD_THEME,
+            MediaCardConstants.KEY_HOOK_ISLAND_EXPANDED_MEDIA_AMBIENT_FLOW_MODE,
+        ).forEach { key ->
+            assertEquals(
+                setOf(MediaCardRefreshTargets.Target.CARD_THEME),
+                MediaCardRefreshTargets.forKey(key),
+            )
+        }
+        listOf(
+            MediaCardConstants.KEY_HOOK_ISLAND_EXPANDED_MEDIA_BACKGROUND_STYLE,
+            MediaCardConstants.KEY_HOOK_ISLAND_EXPANDED_MEDIA_BACKGROUND_BLUR,
+            MediaCardConstants.KEY_HOOK_ISLAND_EXPANDED_MEDIA_BACKGROUND_COLOR_ANIMATION,
+            MediaCardConstants.KEY_HOOK_ISLAND_EXPANDED_MEDIA_BACKGROUND_AUTO_INVERT,
+            MediaCardConstants.KEY_HOOK_ISLAND_EXPANDED_MEDIA_SOFT_COVER_TONE,
+        ).forEach { key ->
+            assertEquals(
+                setOf(MediaCardRefreshTargets.Target.BACKGROUND),
+                MediaCardRefreshTargets.forKey(key),
+            )
+        }
+    }
+
+    @Test fun routesIslandCoverKeys() {
+        listOf(
+            MediaCardConstants.KEY_HOOK_ISLAND_EXPANDED_MEDIA_COVER_STYLE,
+            MediaCardConstants.KEY_HOOK_ISLAND_EXPANDED_MEDIA_HIDE_COVER_SOURCE,
+            MediaCardConstants.KEY_HOOK_ISLAND_EXPANDED_MEDIA_HIDE_DEVICE_SWITCH,
+        ).forEach { key ->
+            assertEquals(
+                setOf(MediaCardRefreshTargets.Target.COVER),
+                MediaCardRefreshTargets.forKey(key),
+            )
+        }
+    }
+
     @Test fun ignoresUnrelatedKeys() {
         assertEquals(emptySet<MediaCardRefreshTargets.Target>(), MediaCardRefreshTargets.forKey("other"))
         assertEquals(emptySet<MediaCardRefreshTargets.Target>(), MediaCardRefreshTargets.forKey(null))
