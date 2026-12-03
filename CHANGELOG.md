@@ -3,6 +3,15 @@
 Feature history for HyperPull. Versions before 0.3.0 are documented from the
 existing release notes.
 
+## 0.4.0
+
+- Unlocked the media Super Island's pull-to-floating-window gesture for every
+  media app, not only the packages in Xiaomi's
+  `config_dynamic_island_miniwindow_media_whitelist` (Spotify and a few others).
+- The gate is `NotificationSettingsManager.mediaIslandSupportMiniWindow(pkg)`
+  inside the SystemUI plugin; the module attaches to the plugin's ClassLoader
+  because the base SystemUI only contains a shell class without that method.
+
 ## 0.3.0
 
 - Unlocked the simultaneous freeform window limit. Opening more floating windows

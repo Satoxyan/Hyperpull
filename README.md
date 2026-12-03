@@ -1,7 +1,7 @@
 # HyperPull
 
-Make every normal notification on HyperOS 4 pullable into HyperOS's floating
-(small) window, not just the ones Xiaomi whitelists.
+Make every normal notification and the media Super Island on HyperOS 4 pullable
+into HyperOS's floating (small) window, not just the apps Xiaomi whitelists.
 
 HyperOS already ships the gesture: a thin `mini_window_bar` at the bottom of a
 heads-up notification. SystemUI only answers "can this package slide?" true for
@@ -13,8 +13,15 @@ It deliberately does **not** force the bar or `canSlide` on each row. SystemUI
 keeps its own visibility rule (the bar only appears on pinned/heads-up rows), so
 no bar is added to notifications sitting in the shade.
 
-This is an Xposed module for LSPosed (libxposed API 102). It only touches normal
-notifications — the Super Island / focus notification path is not modified.
+This is an Xposed module for LSPosed (libxposed API 102). It does not draw or
+replace anything; it only widens the app whitelists behind the existing gestures.
+
+Since 0.4.0 it also unlocks the media Super Island's pull-to-float gesture. The
+gate lives in the SystemUI plugin,
+`NotificationSettingsManager.mediaIslandSupportMiniWindow(pkg)`, and only accepts
+packages in `config_dynamic_island_miniwindow_media_whitelist` (Spotify and a few
+others). The real class is loaded by the plugin's own ClassLoader, so the module
+watches `ClassLoader.loadClass` and forces that gate open for every package.
 
 It also unlocks HyperOS's simultaneous freeform window cap from 0.3.0. HyperOS
 keeps the count in `MiuiFreeFormStackDisplayStrategy.getMaxMiuiFreeFormStackCount`
@@ -69,6 +76,25 @@ LSPosed or not.
 
 Expected: the app opens in a HyperOS floating window from heads-up only.
 
+### Media Super Island
+
+1. Play media in an app that is not on Xiaomi's whitelist (YouTube Music,
+   YouTube, a browser with an active media session).
+2. Open the media island and pull it into a floating window.
+
+The module logs the plugin hook once the island plugin loads:
+
+```text
+island gate watcher armed
+island pull unlocked (dalvik.system.PathClassLoader...)
+island pull allowed for com.google.android.apps.youtube.music
+```
+
+- Only `armed`, no `unlocked` — the plugin class was loaded before the watcher
+  was ready; report the log.
+- `unlocked` but the island still refuses — another gate is involved; report the
+  log and the pull path.
+
 ### Freeform window limit
 
 Open three different apps in floating windows. None of the earlier ones should
@@ -122,6 +148,8 @@ check that the scope is System UI and that the device was rebooted.
   rename them; the module then logs `not found` and does nothing.
 - The bar follows the stock heads-up rule; it is not shown on rows in the
   notification shade.
+- The island unlock only helps apps that publish a media session; the island
+  still does not appear for silent apps.
 - Built and unit-tested, but device behaviour is not verified in CI here.
 
 ## Uninstall
@@ -141,6 +169,9 @@ system files are modified.
   flag, keyguard/window state) stay native.
 - SystemUI then computes `canSlide` and bar visibility itself, so the bar still
   only shows on pinned/heads-up rows.
+- `IslandWhitelistHook` watches `ClassLoader.loadClass` in SystemUI for the
+  plugin's `NotificationSettingsManager`, then makes
+  `mediaIslandSupportMiniWindow` answer true for every package.
 - `Reflect` contains the fail-open reflection helpers, covered by JVM tests.
 - `FreeformLimitHook` runs in `system_server` (scope `system`) and hooks
   `MiuiFreeFormStackDisplayStrategy.getMaxMiuiFreeFormStackCount` (by name, so
@@ -156,3 +187,6 @@ system files are modified.
   notification and mini-window behaviour.
 - [MaxFreeForm](https://github.com/YifePlayte/MaxFreeForm) — reference for the
   freeform limit hooks and the `miuiwindowdecor` caption hooks.
+- [HyperTweak](https://github.com/TakeKazeX/HyperTweak) and
+  [HyperLyric](https://github.com/limczhh/HyperLyric) — reference for the media
+  island mini-window whitelist gate and its plugin ClassLoader.

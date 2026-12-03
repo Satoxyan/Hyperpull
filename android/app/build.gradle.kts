@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.satoxyan.hyperpull"
         minSdk = 33
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.3.0-island"
+        versionCode = 4
+        versionName = "0.4.0"
     }
 
     compileOptions {
