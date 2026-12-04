@@ -3,6 +3,14 @@
 Feature history for HyperPull. Versions before 0.3.0 are documented from the
 existing release notes.
 
+## 0.8.0
+
+- Fixed the media Super Island transition when a floated window is dropped back
+  into the notch: the window now morphs into the media bar smoothly instead of
+  showing a transparent or static black bar.
+- Pulling the expanded media island out to a floating window keeps the custom
+  cover style for the whole gesture.
+
 ## 0.7.0
 
 - Added an LSPosed settings screen (no launcher icon) with media card

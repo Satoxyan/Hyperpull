@@ -135,6 +135,50 @@ object IslandExpandedMediaAmbientFlowHooker {
         } else {
             HookLogger.i(TAG, "展开态媒体流光 Hook 已初始化: methods=${installedHandles.size}")
         }
+        installNativeBackgroundNpeGuard(xposedModule, classLoader)
+    }
+
+    private val npeGuardLoaders = Collections.synchronizedSet(
+        Collections.newSetFromMap(WeakHashMap<ClassLoader, Boolean>())
+    )
+
+    /**
+     * `updateBackgroundBg` 内部会经 `PromotedNotificationParamUtils#isNotificationPromotedOngoing`
+     * 反射到一个 null receiver 而抛 NPE（真机 09:08:10.735）。异常导致原生背景
+     * 再也恢复不了，收起成 bar 时就变成透明。这里把该 NPE 兜底成 false，
+     * 让原生背景更新能正常走完。
+     */
+    internal fun installNativeBackgroundNpeGuard(
+        module: XposedModule,
+        classLoader: ClassLoader
+    ) {
+        if (!npeGuardLoaders.add(classLoader)) return
+        runCatching {
+            val target = classLoader.loadClass(
+                "miui.systemui.util.liveupdate.PromotedNotificationParamUtils"
+            )
+            val methods = target.declaredMethods.filter {
+                it.name == "isNotificationPromotedOngoing" &&
+                    it.returnType == Boolean::class.javaPrimitiveType
+            }
+            check(methods.isNotEmpty())
+            methods.forEach { method ->
+                method.isAccessible = true
+                module.deoptimize(method)
+                module.hook(method).intercept(NpeGuardHook())
+            }
+        }.onFailure { error ->
+            npeGuardLoaders.remove(classLoader)
+            HookLogger.w(TAG, "跳过 promoted notification NPE 防护: ${error.message}")
+        }
+    }
+
+    private class NpeGuardHook : Hooker {
+        override fun intercept(chain: Chain): Any? = try {
+            chain.proceed()
+        } catch (_: NullPointerException) {
+            false
+        }
     }
 
     fun isTargetMethod(method: Method): Boolean {

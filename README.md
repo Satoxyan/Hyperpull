@@ -22,6 +22,11 @@ styles, background styles (cover art, blurred cover, gradients, soft cover),
 blur, auto-invert, color animation, card theme, and ambient flow. Changes apply
 live without reopening SystemUI.
 
+Since 0.8.0 the pull-to-float gesture keeps the island's custom cover style
+while dragging out, and dropping the floating window back into the notch hands
+the bar background back to HyperOS so the window morphs into the media island
+smoothly.
+
 Since 0.4.0 it also unlocks the media Super Island's pull-to-float gesture. The
 gate lives in the SystemUI plugin,
 `NotificationSettingsManager.mediaIslandSupportMiniWindow(pkg)`, and only accepts

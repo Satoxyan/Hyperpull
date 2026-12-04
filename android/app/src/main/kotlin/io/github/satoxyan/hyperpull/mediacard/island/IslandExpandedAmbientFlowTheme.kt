@@ -142,6 +142,25 @@ internal fun IslandExpandedMediaAmbientFlowHooker.cancelModuleTakeover(settleVie
     moduleTakeoverTokens.remove(settleView)
 }
 
+internal fun IslandExpandedMediaAmbientFlowHooker.reinforceFakeTransition(fakeContentView: ViewGroup): Boolean {
+    val api = nativeApi ?: return false
+    val target = runCatching { api.findContentBackgroundTarget(fakeContentView) }.getOrNull()
+        ?: return false
+    return IslandExpandedMediaBackgroundController.reinforceFakeTransition(target.customBackgroundView)
+}
+
+/**
+ * 从浮窗落回 bar 的收起动画：把模块在拉起阶段接管的封面交还原生，由系统自己
+ * 恢复 bar 背景并驱动 morph，避免自绘黑底破坏动画的连续性。
+ */
+internal fun IslandExpandedMediaAmbientFlowHooker.applyDropBarBackground(fakeContentView: ViewGroup) {
+    if (!IslandExpandedMediaBackgroundController.isActive()) return
+    val api = nativeApi ?: return
+    val target = runCatching { api.findContentBackgroundTarget(fakeContentView) }.getOrNull()
+        ?: return
+    IslandExpandedMediaBackgroundController.restoreDropBarNativeBackground(target)
+}
+
 internal fun IslandExpandedMediaAmbientFlowHooker.restoreFakeTransitionTheme(fakeContentView: ViewGroup) {
     val dataOwner = fakeContentView.javaClass.getMethod("getRealView").invoke(fakeContentView)
     if (!IslandProbeUtils.isMediaIsland(IslandProbeUtils.getCurrentIslandData(dataOwner))) return
@@ -237,7 +256,8 @@ internal fun IslandExpandedMediaAmbientFlowHooker.restoreCustomFakeFlowState(sta
     }
     state.hiddenHolderFlows.forEach { it.visibility = View.VISIBLE }
     state.flowView.visibility = View.GONE
-    state.api.restoreNativeBackground(state.target)
+    runCatching { state.api.restoreNativeBackground(state.target) }
+        .onFailure { HookLogger.e(TAG, "恢复自定义 fake 流光原生背景失败", it) }
     state.hiddenHolderFlows = emptyList()
     state.originalOccludingBackgrounds = emptyList()
     state.active = false

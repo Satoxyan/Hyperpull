@@ -26,6 +26,9 @@ internal object IslandExpandedMediaViewHooker {
         if (!hookedClassLoaders.add(cl)) return
         installFakeTransition(module, cl)
         installMiniBar(module, cl)
+        // NPE 位于插件 dex（与 DynamicIslandBaseContentView 同一个 class loader），
+        // 在 SystemUI 的 class loader 里加载不到这个类。
+        IslandExpandedMediaAmbientFlowHooker.installNativeBackgroundNpeGuard(module, cl)
     }
 
     /**
@@ -200,15 +203,26 @@ internal object IslandExpandedMediaViewHooker {
             if (SystemUiHookLifetime.retired) return chain.proceed()
             val visibility = (chain.args.getOrNull(0) as? Number)?.toInt()
             if (visibility == View.VISIBLE) {
+                // 展开态拉到浮窗时 fake 视图 alpha 为 1；从浮窗落回岛（收起）时
+                // 原生会先以 alpha≈0.01 显示 fake 视图来做 bar 动画。拉起保留封面，
+                // 落下则把背景交还原生，让系统自己完成 bar 的 morph。
                 runCatching {
                     val fakeView = chain.thisObject as? ViewGroup ?: return@runCatching
-                    IslandExpandedMediaAmbientFlowHooker.restoreFakeTransitionTheme(fakeView)
+                    if (fakeView.alpha <= 0.05f) {
+                        IslandExpandedMediaAmbientFlowHooker.applyDropBarBackground(fakeView)
+                        return@runCatching
+                    }
+                    // 此时岛数据可能已切到非媒体态，主题路径会提前返回，所以先强制
+                    // 补挂封面，再走主题刷新。
+                    if (IslandExpandedMediaAmbientFlowHooker.reinforceFakeTransition(fakeView)) {
+                        IslandExpandedMediaAmbientFlowHooker.applyFakeTransitionTheme(fakeView)
+                    }
                 }.onFailure { error ->
-                    HookLogger.e(TAG, "过渡视图显示前恢复主题失败", error)
+                    HookLogger.e(TAG, "过渡视图显示时保持封面失败", error)
                 }
             }
             val result = chain.proceed()
-            if (visibility == View.INVISIBLE) {
+            if (visibility == View.INVISIBLE || visibility == View.GONE) {
                 runCatching {
                     val fakeView = chain.thisObject as? ViewGroup ?: return@runCatching
                     IslandExpandedMediaAmbientFlowHooker.restoreFakeTransitionTheme(fakeView)

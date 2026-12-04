@@ -14,6 +14,7 @@ import android.graphics.drawable.TransitionDrawable
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.ViewTreeObserver
 import io.github.satoxyan.hyperpull.settings.MediaCardConstants as RootConstants
 import io.github.satoxyan.hyperpull.mediacard.MediaCardRuntime
 import io.github.satoxyan.hyperpull.mediacard.SystemUiEnhancementGate
@@ -138,11 +139,14 @@ internal object IslandExpandedMediaBackgroundController {
                 }
                 transitionRoot.background = state.transitionBackground
                 view.background = null
+                // 窗口重建后旧的 observer 已销毁，这里是唯一的补挂机会。
+                state.watcher?.install(transitionRoot)
             } else {
                 val originalTransitionBackground = state?.originalTransitionBackground
                     ?: transitionRoot.background
                 val originalOccludingBackgrounds = state?.originalOccludingBackgrounds
                     ?: target.transitionOccludingViews.map { it to it.background }
+                val originalViewBackground = state?.originalViewBackground ?: view.background
                 originalOccludingBackgrounds.forEach { (occludingView, _) ->
                     occludingView.background = null
                 }
@@ -155,20 +159,23 @@ internal object IslandExpandedMediaBackgroundController {
                 )
                 transitionRoot.background = transitionBackground
                 view.background = null
-                val previous = fakeStates.put(
-                    view,
-                    FakeState(
-                        presentation.identity,
-                        transitionBackground,
-                        presentation,
-                        target,
-                        api,
-                        originalTransitionBackground,
-                        originalOccludingBackgrounds
-                    )
+                val newState = FakeState(
+                    presentation.identity,
+                    transitionBackground,
+                    presentation,
+                    target,
+                    api,
+                    originalTransitionBackground,
+                    originalOccludingBackgrounds,
+                    originalViewBackground
                 )
+                fakeStates[view] = newState
                 retainedByState = true
-                previous?.let(::releaseFakeState)
+                state?.let(::releaseFakeState)
+                FakeBackgroundWatcher(newState, view).also {
+                    newState.watcher = it
+                    it.install()
+                }
             }
             applyMiniBarTint(miniBar, presentation.colors.textPrimary.withAlpha(0x99))
             return true
@@ -249,12 +256,28 @@ internal object IslandExpandedMediaBackgroundController {
         api: IslandExpandedMediaBackgroundApi
     ) {
         val state = fakeStates.remove(target.customBackgroundView) ?: return
-        state.target.extensionBackgroundView?.background = state.originalTransitionBackground
-        state.originalOccludingBackgrounds.forEach { (view, background) ->
-            view.background = background
+        state.target.extensionBackgroundView?.let { root ->
+            // 原生在收起开始时也会给 fake 根视图铺自己的 bar 黑底。只还原仍属于模块的
+            // 过渡 drawable，别把原生刚铺好的背景再冲掉。
+            if (root.background === state.transitionBackground) {
+                root.background = state.originalTransitionBackground
+            }
         }
-        api.restoreNativeBackground(target)
-        releaseFakeState(state)
+        state.originalOccludingBackgrounds.forEach { (view, background) ->
+            if (view.background == null) view.background = background
+        }
+        val customView = state.target.customBackgroundView
+        if (customView.background == null) {
+            customView.background = state.originalViewBackground
+        }
+        try {
+            // ponytail: native updateBackgroundBg can NPE while SystemUI tears the island
+            // transition down; the presentation still has to be released.
+            runCatching { api.restoreNativeBackground(target) }
+                .onFailure { HookLogger.e(TAG, "恢复 fake 过渡原生背景失败", it) }
+        } finally {
+            releaseFakeState(state)
+        }
     }
 
     fun releaseAll() {
@@ -278,7 +301,9 @@ internal object IslandExpandedMediaBackgroundController {
                 state.originalOccludingBackgrounds.forEach { (view, background) ->
                     view.background = background
                 }
-                state.api.restoreNativeBackground(state.target)
+                state.target.customBackgroundView.background = state.originalViewBackground
+                runCatching { state.api.restoreNativeBackground(state.target) }
+                    .onFailure { HookLogger.e(TAG, "释放时恢复原生背景失败", it) }
                 releaseFakeState(state)
             }
         }
@@ -480,7 +505,16 @@ internal object IslandExpandedMediaBackgroundController {
         state.holders.forEach(foregroundColors::remove)
         val customApplied = state.customApplied
         state.customApplied = false
-        if (customApplied) api.restoreNativeBackground(state.target)
+        if (customApplied) {
+            runCatching { api.restoreNativeBackground(state.target) }
+                .onFailure { HookLogger.e(TAG, "恢复展开态原生背景失败", it) }
+            // 该机型 updateBackgroundBg 会抛 NPE，原生背景恢复不了；至少把模块自己的
+            // drawable 摘掉，避免 bar / 收起态继续显示封面。
+            val view = state.target.customBackgroundView
+            if (view.background === state.background || view.background === state.transitionBackground) {
+                view.background = null
+            }
+        }
         state.appliedStyle = null
         state.renderPending = false
         state.appliedToken = null
@@ -619,7 +653,48 @@ internal object IslandExpandedMediaBackgroundController {
     }
 
     private fun releaseFakeState(state: FakeState) {
+        state.watcher?.remove()
+        state.watcher = null
         releasePresentation(state.presentation)
+    }
+
+    /**
+     * 过渡期间原生会把 fake 根视图背景换成自己的黑底，而且此时岛数据可能已经不是
+     * 媒体数据（[applyCustomFakeTransitionTheme] 会提前 return）。这里不经过任何
+     * 主题/媒体数据判断，直接把封面和监听重新挂回去。
+     */
+    internal fun reinforceFakeTransition(view: View): Boolean {
+        val state = synchronized(fakeStates) { fakeStates[view] } ?: return false
+        state.watcher?.install()
+        return true
+    }
+
+    /**
+     * 浮窗落回 bar 时先摘掉模块在拉起阶段接管的封面，再把背景交还原生：直接调用
+     * 原生的 restoreFakeViewBackground()，由系统自己铺 bar 黑底并驱动逐帧 morph。
+     * 模块不再自绘黑色矩形——自绘会盖掉原生逐帧变化的圆角/尺寸，动画就不连贯了。
+     */
+    internal fun restoreDropBarNativeBackground(target: IslandExpandedBackgroundTarget) {
+        val root = target.extensionBackgroundView ?: return
+        val state = fakeStates.remove(target.customBackgroundView)
+        if (state != null) {
+            if (root.background === state.transitionBackground) {
+                root.background = state.originalTransitionBackground
+            }
+            state.originalOccludingBackgrounds.forEach { (view, background) ->
+                if (view.background == null) view.background = background
+            }
+            releaseFakeState(state)
+        }
+        val method = target.owner.javaClass.declaredMethods.firstOrNull {
+            it.name == "restoreFakeViewBackground" && it.parameterCount == 0
+        }
+        method?.let { restore ->
+            runCatching {
+                restore.isAccessible = true
+                restore.invoke(target.owner)
+            }.onFailure { HookLogger.e(TAG, "调用原生 bar 背景恢复失败", it) }
+        }
     }
 
     private fun applyForeground(
@@ -767,8 +842,98 @@ internal object IslandExpandedMediaBackgroundController {
         val target: IslandExpandedBackgroundTarget,
         val api: IslandExpandedMediaBackgroundApi,
         val originalTransitionBackground: Drawable?,
-        val originalOccludingBackgrounds: List<Pair<View, Drawable?>>
+        val originalOccludingBackgrounds: List<Pair<View, Drawable?>>,
+        val originalViewBackground: Drawable?,
+        var watcher: FakeBackgroundWatcher? = null
     )
+
+    /**
+     * 原生在 freeform 过渡里会重新给 fake 根视图设置背景（真机 09:08:06.412
+     * 观察到的 GradientDrawable），把模块封面顶掉；同时整个 DynamicIslandWindow
+     * 在过渡开始时会被重建（真机 09:31:03.585 的 BufferQueue disconnect），旧的
+     * ViewTreeObserver 连同监听一起销毁。这里在 attach / preDraw / globalLayout
+     * 三个时机把封面补回去，保证"展开态拉到浮窗"整个过程都保留封面样式。
+     */
+    private class FakeBackgroundWatcher(
+        private val state: FakeState,
+        private val view: View
+    ) : ViewTreeObserver.OnPreDrawListener,
+        ViewTreeObserver.OnGlobalLayoutListener,
+        View.OnAttachStateChangeListener {
+
+        private var root: View? = null
+        private var observer: ViewTreeObserver? = null
+
+        override fun onPreDraw(): Boolean {
+            repair()
+            return true
+        }
+
+        override fun onGlobalLayout() {
+            repair()
+        }
+
+        override fun onViewAttachedToWindow(v: View) {
+            install(v)
+        }
+
+        override fun onViewDetachedFromWindow(v: View) {
+            detachObserver()
+        }
+
+        fun install(targetRoot: View? = root) {
+            val nextRoot = targetRoot
+                ?: state.target.extensionBackgroundView
+                ?: return
+            root = nextRoot
+            nextRoot.removeOnAttachStateChangeListener(this)
+            nextRoot.addOnAttachStateChangeListener(this)
+            val nextObserver = nextRoot.viewTreeObserver
+            if (observer !== nextObserver) {
+                detachObserver()
+                observer = nextObserver
+            }
+            if (!nextObserver.isAlive) return
+            nextObserver.removeOnPreDrawListener(this)
+            nextObserver.removeOnGlobalLayoutListener(this)
+            nextObserver.addOnPreDrawListener(this)
+            nextObserver.addOnGlobalLayoutListener(this)
+            repair()
+        }
+
+        fun repair() {
+            val currentRoot = state.target.extensionBackgroundView ?: return
+            val live = synchronized(fakeStates) { fakeStates[view] === state }
+            if (!live) {
+                remove()
+                return
+            }
+            val restoreRoot = currentRoot.background !== state.transitionBackground
+            val restoreExpanded = view.background != null
+            val occludingViews = state.originalOccludingBackgrounds
+                .map { (occludingView, _) -> occludingView }
+                .filter { it.background != null }
+            if (!restoreRoot && !restoreExpanded && occludingViews.isEmpty()) return
+            if (restoreRoot) currentRoot.background = state.transitionBackground
+            if (restoreExpanded) view.background = null
+            occludingViews.forEach { it.background = null }
+        }
+
+        fun remove() {
+            detachObserver()
+            root?.removeOnAttachStateChangeListener(this)
+            root = null
+        }
+
+        private fun detachObserver() {
+            val current = observer ?: return
+            if (current.isAlive) {
+                current.removeOnPreDrawListener(this)
+                current.removeOnGlobalLayoutListener(this)
+            }
+            observer = null
+        }
+    }
 
     private class FixedViewportBitmapDrawable(
         private val bitmap: Bitmap,
