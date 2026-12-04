@@ -332,7 +332,15 @@ object IslandExpandedMediaAmbientFlowHooker {
                 when (action) {
                     Action.ATTACH -> {
                         activeBinders.add(binder)
-                        applyAppearance(binder, allowCoverColor = false)
+                        // 部分应用退出后继续同一会话时只重新 attach，而 attach 默认
+                        // 不应用背景；若展开视图已经显示，直接按完整外观应用一次。
+                        val expandedShown = nativeApi?.let { api ->
+                            api.getHolders(binder).any { holder ->
+                                api.findExpandedBackgroundTarget(api.getPlayer(holder))
+                                    ?.expandedView?.isShown == true
+                            }
+                        } == true
+                        applyAppearance(binder, allowCoverColor = expandedShown)
                         applyMediaElements(binder)
                     }
                     Action.BIND -> {
@@ -481,7 +489,7 @@ object IslandExpandedMediaAmbientFlowHooker {
             val visibility = (chain.args.getOrNull(1) as? Number)?.toInt()
             val view = chain.thisObject as? View
             if (visibility == View.VISIBLE && view?.isShown == true) {
-                IslandExpandedMediaBackgroundController.onExpandedViewShown(view)
+                onExpandedMediaViewShown(view)
             }
             return result
         }

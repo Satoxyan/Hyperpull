@@ -3,6 +3,13 @@
 Feature history for HyperPull. Versions before 0.3.0 are documented from the
 existing release notes.
 
+## 0.8.1
+
+- Fixed the expanded media card style not being applied after an app resumes the
+  previous media session (seen with Bitchord): the card now re-applies its style
+  when the expanded view becomes visible or when a binder attaches while the
+  card is already shown, instead of waiting for the next island interaction.
+
 ## 0.8.0
 
 - Fixed the media Super Island transition when a floated window is dropped back

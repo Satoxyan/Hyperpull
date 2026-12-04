@@ -287,6 +287,31 @@ internal fun IslandExpandedMediaAmbientFlowHooker.findBinderForContentOwner(owne
     }
 }
 
+/**
+ * 展开态可见时确保模块样式已经应用。部分应用（如 Bitchord）退出后继续同一媒体
+ * 会话时只重新 attach binder，不会再次 bindMediaData / 刷新封面，缓存里就没有
+ * 该展开视图的目标，[IslandExpandedMediaBackgroundController.onExpandedViewShown]
+ * 会直接返回。这里回退到按 binder 重新应用一次完整外观。
+ */
+internal fun IslandExpandedMediaAmbientFlowHooker.onExpandedMediaViewShown(view: View) {
+    if (IslandExpandedMediaBackgroundController.onExpandedViewShown(view)) return
+    val api = nativeApi ?: return
+    synchronized(activeBinders) { activeBinders.toList() }.forEach { binder ->
+        val matches = runCatching {
+            api.getHolders(binder).any { holder ->
+                api.findExpandedBackgroundTarget(api.getPlayer(holder))?.expandedView === view
+            }
+        }.getOrDefault(false)
+        if (!matches) return@forEach
+        runCatching {
+            applyAppearance(binder, allowCoverColor = true)
+            applyMediaElements(binder)
+        }.onFailure { error ->
+            HookLogger.e(TAG, "重新应用展开态媒体样式失败", error)
+        }
+    }
+}
+
 internal fun IslandExpandedMediaAmbientFlowHooker.applyContentViewTheme(contentView: View) {
     val isFakeView = contentView.javaClass.name == IslandExpandedMediaAmbientFlowHooker.FAKE_CONTENT_VIEW_CLASS
     val dataOwner = if (isFakeView) {

@@ -210,8 +210,8 @@ internal object IslandExpandedMediaBackgroundController {
         return true
     }
 
-    fun onExpandedViewShown(view: View) {
-        if (!isActive()) return
+    fun onExpandedViewShown(view: View): Boolean {
+        if (!isActive()) return false
         val matches = synchronized(states) {
             states.entries.mapNotNull { (binder, binderState) ->
                 binderState.targets.values.firstOrNull {
@@ -221,7 +221,7 @@ internal object IslandExpandedMediaBackgroundController {
                 }
             }
         }
-        if (matches.isEmpty()) return
+        if (matches.isEmpty()) return false
         view.postOnAnimation {
             matches.forEach { binding ->
                 if (states[binding.binder] !== binding.binderState || !isActive()) {
@@ -230,6 +230,7 @@ internal object IslandExpandedMediaBackgroundController {
                 apply(binding.binder, binding.binderState.api)
             }
         }
+        return true
     }
 
     fun shouldSkipNativeBackgroundUpdate(view: View): Boolean {
