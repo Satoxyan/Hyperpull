@@ -3,6 +3,12 @@
 Feature history for HyperPull. Versions before 0.3.0 are documented from the
 existing release notes.
 
+## 0.8.2
+
+- Fixed the expanded media card background fading out before the next track's art
+  faded in. The new cover now fades in over the still-opaque previous cover, so
+  the background no longer turns translucent mid-transition.
+
 ## 0.8.1
 
 - Fixed the expanded media card style not being applied after an app resumes the

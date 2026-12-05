@@ -563,7 +563,10 @@ internal object IslandExpandedMediaBackgroundController {
             return
         }
         val transition = TransitionDrawable(arrayOf(previous, next)).apply {
-            isCrossFadeEnabled = true
+            // 关闭真 crossfade：开启时旧层也会一起降透明度，过渡中点两层各占 ~50%，
+            // 画面会透出岛窗口背景，看起来像"先淡出再淡入"。保持旧层不透明让新封面
+            // 直接覆盖淡入，全程不透明。
+            isCrossFadeEnabled = false
             setBounds(0, 0, width, height)
         }
         state.transitionBackground = transition
