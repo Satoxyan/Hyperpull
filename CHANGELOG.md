@@ -6,9 +6,10 @@ existing release notes.
 ## 0.8.4
 
 - Media text, action buttons, seamless icon, and seekbar now use the cover
-  accent color at full strength in every notification and expanded-card
-  background style, matching the linear-gradient style instead of a faint
-  blend.
+  accent color in every notification and expanded-card background style,
+  matching the linear-gradient style instead of a faint blend. A new "Tint
+  strength" slider (1–100, default 35) controls it separately for the
+  notification card and the island, with a per-section Reset.
 - The accent shade is picked by the background luminance (shade 50 for light
   backgrounds, shade 600 for dark ones), so contrast and the existing text
   alpha are preserved.
