@@ -436,7 +436,11 @@ object IslandExpandedMediaAmbientFlowHooker {
             return try {
                 val lightContext = api.getContext(binder)
                     .withNightMode(Configuration.UI_MODE_NIGHT_NO)
-                applyLightForeground(api, holder, CardColors.from(lightContext))
+                applyLightForeground(
+                    api,
+                    holder,
+                    CardColors.from(lightContext, contentAccent(api, binder))
+                )
                 null
             } catch (error: Throwable) {
                 HookLogger.e(TAG, "应用原生浅色前景失败", error)

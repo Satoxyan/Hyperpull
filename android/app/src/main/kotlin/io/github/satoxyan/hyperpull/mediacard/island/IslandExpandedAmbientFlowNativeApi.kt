@@ -33,6 +33,7 @@ import io.github.satoxyan.hyperpull.mediacard.island.IslandProbeUtils
 import io.github.satoxyan.hyperpull.mediacard.MediaAmbientFlowPalette
 import io.github.satoxyan.hyperpull.mediacard.MediaAmbientFlowPaletteExtractor
 import io.github.satoxyan.hyperpull.mediacard.MediaArtworkSampler
+import io.github.satoxyan.hyperpull.mediacard.color.MediaContentTint
 import io.github.satoxyan.hyperpull.mediacard.background.MediaFlowArtwork
 import io.github.satoxyan.hyperpull.mediacard.background.MediaFlowBackgroundView
 import io.github.satoxyan.hyperpull.mediacard.background.MediaFlowOverlayLayout
@@ -99,8 +100,19 @@ internal data class CardColors(
     val seekBarForeground: Int,
     val seekBarBackground: Int
 ) {
+    fun tinted(accent: Int, ratio: Float = MediaContentTint.DEFAULT_RATIO): CardColors = copy(
+        primaryText = MediaContentTint.tint(primaryText, accent, ratio),
+        secondaryText = MediaContentTint.tint(secondaryText, accent, ratio),
+        durationText = MediaContentTint.tint(durationText, accent, ratio),
+        action = MediaContentTint.tint(action, accent, ratio),
+        seekBarForeground = MediaContentTint.tint(seekBarForeground, accent, ratio),
+        seekBarBackground = MediaContentTint.tint(seekBarBackground, accent, ratio)
+    )
+
+    fun accented(accent: Int?): CardColors = if (accent == null) this else tinted(accent)
+
     companion object {
-        fun from(context: Context): CardColors {
+        fun from(context: Context, accent: Int? = null): CardColors {
             // 文字、图标、进度条统一保持深色卡片的白色层级（夜间值）：
             // 歌名/按钮 90% 白、歌手 50% 白、时长 40% 白、轨道 10% 白；
             // 进度条前景无媒体专用夜间资源，用与歌名同级的 90% 白。
@@ -117,7 +129,7 @@ internal data class CardColors(
                 action = nightColor("notification_media_action_button_color"),
                 seekBarForeground = android.graphics.Color.argb(0xE5, 0xFF, 0xFF, 0xFF),
                 seekBarBackground = nightColor("media_seekbar_background_color")
-            )
+            ).accented(accent)
         }
     }
 }

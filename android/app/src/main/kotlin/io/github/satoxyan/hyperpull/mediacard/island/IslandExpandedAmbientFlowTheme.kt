@@ -108,6 +108,9 @@ private val moduleTakeoverHandler by lazy { Handler(Looper.getMainLooper()) }
 private val moduleTakeoverTokens = Collections.synchronizedMap(WeakHashMap<View, Long>())
 private val moduleTakeoverSequence = java.util.concurrent.atomic.AtomicLong()
 
+private data class CachedAccent(val artwork: Drawable?, val color: Int?)
+private val accentCache = Collections.synchronizedMap(WeakHashMap<Any, CachedAccent>())
+
 /**
  * 原生阶段结束后恢复模块接管：等 [MODULE_TAKEOVER_DELAY_MS] 后走模块原有的
  * [applyAppearance] 路径（流光 + 卡片主题），即"模块按自己原来的那套逻辑继续渲染"。
@@ -367,7 +370,7 @@ internal fun IslandExpandedMediaAmbientFlowHooker.applyCardTheme(binder: Any) {
     }
 
     val lightContext = api.getContext(binder).withNightMode(Configuration.UI_MODE_NIGHT_NO)
-    val colors = CardColors.from(lightContext)
+    val colors = CardColors.from(lightContext, contentAccent(api, binder))
     api.getHolders(binder).forEach { holder ->
         val player = api.getPlayer(holder)
         if (!applyLightExpandedBackground(api, player, lightContext)) {
@@ -394,6 +397,25 @@ internal fun IslandExpandedMediaAmbientFlowHooker.applyAppearance(binder: Any, a
         IslandExpandedMediaBackgroundController.restore(binder)
         applyCardTheme(binder)
     }
+}
+
+internal fun IslandExpandedMediaAmbientFlowHooker.contentAccent(
+    api: NativeApi,
+    binder: Any
+): Int? {
+    val artwork = api.getArtwork(binder)
+    accentCache[binder]?.let { cached ->
+        if (cached.artwork === artwork) return cached.color
+    }
+    val color = artwork?.let { MediaArtworkSampler.sample(it) }?.let { bitmap ->
+        try {
+            MediaAmbientFlowPaletteExtractor.extractCoverMainColor(bitmap)
+        } finally {
+            bitmap.recycle()
+        }
+    }
+    accentCache[binder] = CachedAccent(artwork, color)
+    return color
 }
 
 internal fun IslandExpandedMediaAmbientFlowHooker.applyLightForeground(api: NativeApi, holder: Any, colors: CardColors) {
@@ -821,6 +843,7 @@ internal fun IslandExpandedMediaAmbientFlowHooker.scheduleCoverColors(binder: An
 
 internal fun IslandExpandedMediaAmbientFlowHooker.cleanupBinder(binder: Any) {
     activeBinders.remove(binder)
+    accentCache.remove(binder)
     IslandExpandedMediaBackgroundController.restore(binder)
     restoreCardTheme(binder)
     restoreMediaElements(binder)

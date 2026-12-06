@@ -53,4 +53,32 @@ class MediaContentTintTest {
         assertEquals(0xFF202020.toInt(), tinted.backgroundEnd)
         assertEquals(0xCC, tinted.textSecondary ushr 24)
     }
+
+    @Test fun cardColorsTintKeepsAlphaAndContrast() {
+        val colors = io.github.satoxyan.hyperpull.mediacard.island.CardColors(
+            primaryText = 0xFFFFFFFF.toInt(),
+            secondaryText = 0x80FFFFFF.toInt(),
+            durationText = 0x66FFFFFF.toInt(),
+            action = 0xE6FFFFFF.toInt(),
+            seekBarForeground = 0xE5FFFFFF.toInt(),
+            seekBarBackground = 0x1AFFFFFF.toInt()
+        )
+        val tinted = colors.tinted(0xFF90CAF9.toInt())
+        assertEquals(0x80, tinted.secondaryText ushr 24)
+        assertEquals(0x66, tinted.durationText ushr 24)
+        assertTrue(MediaContentTint.isLight(tinted.primaryText))
+        assertTrue(MediaContentTint.isLight(tinted.action))
+    }
+
+    @Test fun nullAccentLeavesCardColorsUnchanged() {
+        val colors = io.github.satoxyan.hyperpull.mediacard.island.CardColors(
+            primaryText = 0xFFFFFFFF.toInt(),
+            secondaryText = 0x80FFFFFF.toInt(),
+            durationText = 0x66FFFFFF.toInt(),
+            action = 0xE6FFFFFF.toInt(),
+            seekBarForeground = 0xE5FFFFFF.toInt(),
+            seekBarBackground = 0x1AFFFFFF.toInt()
+        )
+        assertEquals(colors, colors.accented(null))
+    }
 }
