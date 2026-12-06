@@ -3,6 +3,18 @@
 Feature history for HyperPull. Versions before 0.3.0 are documented from the
 existing release notes.
 
+## 0.8.3
+
+- Text, action buttons, seamless icon, and seekbar in the expanded media card
+  and the notification-center media card now take a slight tint from the cover
+  art's accent color in every background style, instead of staying neutral
+  white/gray.
+- Cover-art (1) and linear-gradient (4) styles keep their existing full accent;
+  blurred-cover (2), radial (3), and soft-cover (5) styles now pick up the
+  cover tint. The island light card theme is tinted too.
+- The tint uses the same-luminance accent shade, so text stays readable and
+  existing text alpha is preserved.
+
 ## 0.8.2
 
 - Fixed the expanded media card background fading out before the next track's art
