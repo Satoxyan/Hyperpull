@@ -56,8 +56,9 @@ Di situ warna teks per-style dihitung ulang:
 
 1. Pakai warna teks style saat ini sebagai dasar (alpha dan aksen lama
    dipertahankan, supaya style 1 & 4 yang sudah beraksen penuh tidak berubah).
-2. Campur 20% aksen konten: `palette.accent1[2]` untuk dasar terang,
-   `palette.accent1[8]` untuk dasar gelap.
+2. Campur 20% aksen konten: `palette.accent1[8]` (shade 600, terang) untuk
+   dasar terang, `palette.accent1[2]` (shade 50, gelap) untuk dasar gelap.
+   `allShades` urut gelap→terang, jadi index 2 gelap dan index 8 terang.
 3. Alpha warna asli otomatis ikut karena warna dasar mempertahankannya.
 
 Tombol, icon, dan seekbar ikut karena semuanya sudah di-tint dari `textPrimary`
