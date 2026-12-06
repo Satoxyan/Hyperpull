@@ -81,4 +81,19 @@ class MediaContentTintTest {
         )
         assertEquals(colors, colors.accented(null))
     }
+
+    @Test fun existingAccentBaseKeepsItsColor() {
+        val accent = 0xFFB3E5FC.toInt()
+        assertEquals(
+            accent,
+            MediaContentTint.tintedText(accent, accent, 0xFF0D47A1.toInt())
+        )
+    }
+
+    @Test fun neutralTextStillGetsTint() {
+        val tinted = MediaContentTint.tintedText(
+            0xFFFFFFFF.toInt(), 0xFF90CAF9.toInt(), 0xFF0D47A1.toInt()
+        )
+        assertTrue(tinted != 0xFFFFFFFF.toInt())
+    }
 }

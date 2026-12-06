@@ -6,9 +6,6 @@ import kotlin.math.roundToInt
 internal object MediaContentTint {
     const val DEFAULT_RATIO = 0.20f
 
-    private const val LIGHT_BASE = 0x00FFFFFF
-    private const val DARK_BASE = 0x001D1D1F
-
     fun tint(base: Int, accent: Int, ratio: Float = DEFAULT_RATIO): Int {
         val r = blend((base ushr 16) and 0xFF, (accent ushr 16) and 0xFF, ratio)
         val g = blend((base ushr 8) and 0xFF, (accent ushr 8) and 0xFF, ratio)
@@ -29,10 +26,8 @@ internal object MediaContentTint {
         accentDark: Int,
         ratio: Float = DEFAULT_RATIO
     ): Int {
-        val light = isLight(existing)
-        val base = (if (light) LIGHT_BASE else DARK_BASE) or
-            (existing and 0xFF000000.toInt())
-        return tint(base, if (light) accentLight else accentDark, ratio)
+        val accent = if (isLight(existing)) accentLight else accentDark
+        return tint(existing, accent, ratio)
     }
 
     private fun blend(from: Int, to: Int, ratio: Float): Int =

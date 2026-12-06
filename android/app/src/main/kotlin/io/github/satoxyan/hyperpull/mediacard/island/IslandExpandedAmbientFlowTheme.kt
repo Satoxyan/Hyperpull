@@ -108,8 +108,11 @@ private val moduleTakeoverHandler by lazy { Handler(Looper.getMainLooper()) }
 private val moduleTakeoverTokens = Collections.synchronizedMap(WeakHashMap<View, Long>())
 private val moduleTakeoverSequence = java.util.concurrent.atomic.AtomicLong()
 
-private data class CachedAccent(val artwork: Drawable?, val color: Int?)
+private data class CachedAccent(val token: String?, val color: Int?)
 private val accentCache = Collections.synchronizedMap(WeakHashMap<Any, CachedAccent>())
+
+internal fun artworkToken(identityHash: Int, constantStateHash: Int?): String =
+    "$identityHash:${constantStateHash ?: 0}"
 
 /**
  * 原生阶段结束后恢复模块接管：等 [MODULE_TAKEOVER_DELAY_MS] 后走模块原有的
@@ -404,8 +407,13 @@ internal fun IslandExpandedMediaAmbientFlowHooker.contentAccent(
     binder: Any
 ): Int? {
     val artwork = api.getArtwork(binder)
+    // Sama seperti token cover di scheduleCoverColors: instance Drawable bisa dipakai
+    // ulang dengan isi cover baru, jadi constantState ikut jadi bagian identitas.
+    val token = artwork?.let {
+        artworkToken(System.identityHashCode(it), it.constantState?.hashCode())
+    }
     accentCache[binder]?.let { cached ->
-        if (cached.artwork === artwork) return cached.color
+        if (cached.token == token) return cached.color
     }
     val color = artwork?.let { MediaArtworkSampler.sample(it) }?.let { bitmap ->
         try {
@@ -414,7 +422,7 @@ internal fun IslandExpandedMediaAmbientFlowHooker.contentAccent(
             bitmap.recycle()
         }
     }
-    accentCache[binder] = CachedAccent(artwork, color)
+    accentCache[binder] = CachedAccent(token, color)
     return color
 }
 
