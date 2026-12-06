@@ -26,6 +26,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import io.github.satoxyan.hyperpull.settings.MediaCardConstants
 import io.github.satoxyan.hyperpull.mediacard.color.ColorExtractor
+import io.github.satoxyan.hyperpull.mediacard.color.tintColorConfig
 import io.github.satoxyan.hyperpull.mediacard.background.MediaFlowTone
 import io.github.satoxyan.hyperpull.mediacard.background.MediaSoftArtworkFactory
 import io.github.satoxyan.hyperpull.mediacard.background.MediaSoftPaletteExtractor
@@ -187,7 +188,7 @@ internal class NotificationMediaBackgroundRenderer(
         softCoverTone: Int
     ): NotificationMediaColorConfig {
         val palette = profile.palette
-        return when (style) {
+        val base = when (style) {
             1 -> NotificationMediaColorConfig(
                 palette.accent1[2], palette.accent1[2],
                 palette.accent1[8], palette.accent1[8]
@@ -223,6 +224,7 @@ internal class NotificationMediaBackgroundRenderer(
             }
             else -> NotificationMediaColorConfig(Color.WHITE, Color.WHITE, Color.BLACK, Color.BLACK)
         }
+        return tintColorConfig(base, palette.accent1[2], palette.accent1[8])
     }
 
     private fun renderCoverArt(
