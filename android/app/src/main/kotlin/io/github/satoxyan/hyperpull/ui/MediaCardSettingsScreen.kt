@@ -1,5 +1,6 @@
 package io.github.satoxyan.hyperpull.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -119,6 +120,17 @@ fun MediaCardSettingsScreen() {
             )
         )
     }
+    var backgroundTintStrength by remember {
+        mutableIntStateOf(
+            MediaCardValues.clampTintStrength(
+                MediaCardPrefs.getInt(
+                    context,
+                    MediaCardConstants.KEY_HOOK_NOTIFICATION_MEDIA_TINT_STRENGTH,
+                    MediaCardConstants.MEDIA_TINT_STRENGTH_DEFAULT
+                )
+            )
+        )
+    }
     var backgroundAutoInvert by remember {
         mutableStateOf(
             MediaCardPrefs.getBoolean(context, KEY_HOOK_NOTIFICATION_MEDIA_BACKGROUND_AUTO_INVERT, DEFAULT_HOOK_NOTIFICATION_MEDIA_BACKGROUND_AUTO_INVERT)
@@ -178,6 +190,17 @@ fun MediaCardSettingsScreen() {
         mutableIntStateOf(
             MediaCardValues.clampBlur(
                 MediaCardPrefs.getInt(context, MediaCardConstants.KEY_HOOK_ISLAND_EXPANDED_MEDIA_BACKGROUND_BLUR, MediaCardConstants.DEFAULT_HOOK_ISLAND_EXPANDED_MEDIA_BACKGROUND_BLUR)
+            )
+        )
+    }
+    var islandTintStrength by remember {
+        mutableIntStateOf(
+            MediaCardValues.clampTintStrength(
+                MediaCardPrefs.getInt(
+                    context,
+                    MediaCardConstants.KEY_HOOK_ISLAND_EXPANDED_MEDIA_TINT_STRENGTH,
+                    MediaCardConstants.MEDIA_TINT_STRENGTH_DEFAULT
+                )
             )
         )
     }
@@ -361,6 +384,18 @@ fun MediaCardSettingsScreen() {
                                 },
                             )
 
+                            TintStrengthPreference(
+                                value = backgroundTintStrength,
+                                onValueChangeFinished = {
+                                    backgroundTintStrength = it
+                                    MediaCardPrefs.putInt(
+                                        context,
+                                        MediaCardConstants.KEY_HOOK_NOTIFICATION_MEDIA_TINT_STRENGTH,
+                                        it
+                                    )
+                                },
+                            )
+
                             if (backgroundStyle == MediaCardConstants.NOTIFICATION_MEDIA_BACKGROUND_STYLE_BLURRED_COVER) {
                                 var sliderValue by remember(backgroundBlur) {
                                     mutableIntStateOf(backgroundBlur)
@@ -470,6 +505,18 @@ fun MediaCardSettingsScreen() {
                         },
                     )
 
+                    TintStrengthPreference(
+                        value = islandTintStrength,
+                        onValueChangeFinished = {
+                            islandTintStrength = it
+                            MediaCardPrefs.putInt(
+                                context,
+                                MediaCardConstants.KEY_HOOK_ISLAND_EXPANDED_MEDIA_TINT_STRENGTH,
+                                it
+                            )
+                        },
+                    )
+
                     Column {
                         if (islandBackgroundStyle == MediaCardConstants.ISLAND_EXPANDED_MEDIA_BACKGROUND_STYLE_DEFAULT) {
                             val themes = MediaCardValues.THEMES
@@ -574,4 +621,51 @@ fun MediaCardSettingsScreen() {
             }
         }
     }
+}
+
+@Composable
+private fun TintStrengthPreference(
+    value: Int,
+    onValueChangeFinished: (Int) -> Unit,
+) {
+    var sliderValue by remember(value) { mutableIntStateOf(value) }
+    BasicComponent(
+        title = stringResource(R.string.settings_foreground_tint),
+        endActions = {
+            if (sliderValue != MediaCardConstants.MEDIA_TINT_STRENGTH_DEFAULT) {
+                Text(
+                    text = stringResource(R.string.settings_reset),
+                    fontSize = MiuixTheme.textStyles.body2.fontSize,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                    modifier = Modifier
+                        .padding(end = 12.dp)
+                        .clickable {
+                            sliderValue = MediaCardConstants.MEDIA_TINT_STRENGTH_DEFAULT
+                            onValueChangeFinished(MediaCardConstants.MEDIA_TINT_STRENGTH_DEFAULT)
+                        },
+                )
+            }
+            Text(
+                text = sliderValue.toString(),
+                fontSize = MiuixTheme.textStyles.body2.fontSize,
+                color = MiuixTheme.colorScheme.onSurfaceVariantActions,
+            )
+        },
+        bottomAction = {
+            Slider(
+                value = sliderValue.toFloat(),
+                onValueChange = {
+                    sliderValue = it.roundToInt().coerceIn(
+                        MediaCardConstants.MEDIA_TINT_STRENGTH_MIN,
+                        MediaCardConstants.MEDIA_TINT_STRENGTH_MAX
+                    )
+                },
+                onValueChangeFinished = { onValueChangeFinished(sliderValue) },
+                valueRange = MediaCardConstants.MEDIA_TINT_STRENGTH_MIN.toFloat()..
+                    MediaCardConstants.MEDIA_TINT_STRENGTH_MAX.toFloat(),
+                steps = MediaCardConstants.MEDIA_TINT_STRENGTH_MAX -
+                    MediaCardConstants.MEDIA_TINT_STRENGTH_MIN - 1,
+            )
+        },
+    )
 }

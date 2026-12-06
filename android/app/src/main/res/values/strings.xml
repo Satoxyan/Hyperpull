@@ -26,6 +26,8 @@
     <string name="settings_theme_dark">Always dark</string>
     <string name="settings_background_color_animation">Animate background colors</string>
     <string name="settings_background_blur">Blur strength</string>
+    <string name="settings_foreground_tint">Tint strength</string>
+    <string name="settings_reset">Reset</string>
     <string name="settings_background_auto_invert">Auto-invert cover colors</string>
     <string name="settings_soft_cover_tone">Soft cover tone</string>
     <string name="settings_tone_light">Light</string>
