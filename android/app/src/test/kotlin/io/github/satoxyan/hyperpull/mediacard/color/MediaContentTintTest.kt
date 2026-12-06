@@ -82,6 +82,20 @@ class MediaContentTintTest {
         assertTrue(MediaContentTint.isLight(tinted.action))
     }
 
+    @Test fun cardColorsAtFullStrengthUseAccent() {
+        val colors = io.github.satoxyan.hyperpull.mediacard.island.CardColors(
+            primaryText = 0xFFFFFFFF.toInt(),
+            secondaryText = 0x80FFFFFF.toInt(),
+            durationText = 0x66FFFFFF.toInt(),
+            action = 0xE6FFFFFF.toInt(),
+            seekBarForeground = 0xE5FFFFFF.toInt(),
+            seekBarBackground = 0x1AFFFFFF.toInt()
+        )
+        val tinted = colors.tinted(0xFF90CAF9.toInt(), 100)
+        assertEquals(0xFF90CAF9.toInt(), tinted.primaryText)
+        assertEquals(0x80, tinted.secondaryText ushr 24)
+    }
+
     @Test fun nullAccentLeavesCardColorsUnchanged() {
         val colors = io.github.satoxyan.hyperpull.mediacard.island.CardColors(
             primaryText = 0xFFFFFFFF.toInt(),

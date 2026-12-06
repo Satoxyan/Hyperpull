@@ -28,6 +28,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import io.github.satoxyan.hyperpull.BuildConfig
 import io.github.satoxyan.hyperpull.settings.MediaCardConstants as RootConstants
+import io.github.satoxyan.hyperpull.mediacard.MediaCardRuntime
 import io.github.satoxyan.hyperpull.mediacard.SystemUiEnhancementGate
 import io.github.satoxyan.hyperpull.mediacard.island.IslandProbeUtils
 import io.github.satoxyan.hyperpull.mediacard.MediaAmbientFlowPalette
@@ -373,7 +374,7 @@ internal fun IslandExpandedMediaAmbientFlowHooker.applyCardTheme(binder: Any) {
     }
 
     val lightContext = api.getContext(binder).withNightMode(Configuration.UI_MODE_NIGHT_NO)
-    val colors = CardColors.from(lightContext, contentAccent(api, binder))
+    val colors = CardColors.from(lightContext, contentAccent(api, binder), islandTintStrength())
     api.getHolders(binder).forEach { holder ->
         val player = api.getPlayer(holder)
         if (!applyLightExpandedBackground(api, player, lightContext)) {
@@ -401,6 +402,15 @@ internal fun IslandExpandedMediaAmbientFlowHooker.applyAppearance(binder: Any, a
         applyCardTheme(binder)
     }
 }
+
+internal fun IslandExpandedMediaAmbientFlowHooker.islandTintStrength(): Int =
+    MediaCardRuntime.prefs?.getInt(
+        RootConstants.KEY_HOOK_ISLAND_EXPANDED_MEDIA_TINT_STRENGTH,
+        RootConstants.MEDIA_TINT_STRENGTH_DEFAULT
+    )?.coerceIn(
+        RootConstants.MEDIA_TINT_STRENGTH_MIN,
+        RootConstants.MEDIA_TINT_STRENGTH_MAX
+    ) ?: RootConstants.MEDIA_TINT_STRENGTH_DEFAULT
 
 internal fun IslandExpandedMediaAmbientFlowHooker.contentAccent(
     api: NativeApi,

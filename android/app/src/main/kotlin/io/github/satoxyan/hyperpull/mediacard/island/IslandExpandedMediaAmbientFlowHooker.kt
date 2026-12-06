@@ -439,7 +439,7 @@ object IslandExpandedMediaAmbientFlowHooker {
                 applyLightForeground(
                     api,
                     holder,
-                    CardColors.from(lightContext, contentAccent(api, binder))
+                    CardColors.from(lightContext, contentAccent(api, binder), islandTintStrength())
                 )
                 null
             } catch (error: Throwable) {

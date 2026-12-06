@@ -109,10 +109,25 @@ internal data class CardColors(
         seekBarBackground = MediaContentTint.tint(seekBarBackground, accent, ratio)
     )
 
-    fun accented(accent: Int?): CardColors = if (accent == null) this else tinted(accent)
+    fun tinted(accent: Int, strength: Int): CardColors = tinted(
+        accent,
+        strength.coerceIn(
+            RootConstants.MEDIA_TINT_STRENGTH_MIN,
+            RootConstants.MEDIA_TINT_STRENGTH_MAX
+        ) / 100f
+    )
+
+    fun accented(
+        accent: Int?,
+        strength: Int = RootConstants.MEDIA_TINT_STRENGTH_DEFAULT
+    ): CardColors = if (accent == null) this else tinted(accent, strength)
 
     companion object {
-        fun from(context: Context, accent: Int? = null): CardColors {
+        fun from(
+            context: Context,
+            accent: Int? = null,
+            tintStrength: Int = RootConstants.MEDIA_TINT_STRENGTH_DEFAULT
+        ): CardColors {
             // 文字、图标、进度条统一保持深色卡片的白色层级（夜间值）：
             // 歌名/按钮 90% 白、歌手 50% 白、时长 40% 白、轨道 10% 白；
             // 进度条前景无媒体专用夜间资源，用与歌名同级的 90% 白。
@@ -129,7 +144,7 @@ internal data class CardColors(
                 action = nightColor("notification_media_action_button_color"),
                 seekBarForeground = android.graphics.Color.argb(0xE5, 0xFF, 0xFF, 0xFF),
                 seekBarBackground = nightColor("media_seekbar_background_color")
-            ).accented(accent)
+            ).accented(accent, tintStrength)
         }
     }
 }
