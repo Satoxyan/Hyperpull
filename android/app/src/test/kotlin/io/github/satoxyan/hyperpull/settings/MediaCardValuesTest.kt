@@ -30,6 +30,12 @@ class MediaCardValuesTest {
         assertEquals(3, MediaCardValues.clampAmbientFlowMode(9))
     }
 
+    @Test fun clampsTintStrength() {
+        assertEquals(1, MediaCardValues.clampTintStrength(0))
+        assertEquals(100, MediaCardValues.clampTintStrength(101))
+        assertEquals(35, MediaCardValues.clampTintStrength(35))
+    }
+
     @Test fun defaultsLeaveTheStockCardUntouched() {
         assertEquals(0, MediaCardConstants.DEFAULT_HOOK_NOTIFICATION_MEDIA_CARD_THEME)
         assertEquals(0, MediaCardConstants.DEFAULT_HOOK_NOTIFICATION_MEDIA_COVER_STYLE)

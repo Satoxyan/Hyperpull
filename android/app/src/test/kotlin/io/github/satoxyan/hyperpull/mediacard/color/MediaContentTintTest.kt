@@ -108,4 +108,48 @@ class MediaContentTintTest {
         )
         assertTrue(tinted != 0xFFFFFFFF.toInt())
     }
+
+    @Test fun strengthHundredReturnsAccentForLightAndDarkText() {
+        assertEquals(
+            0xFF90CAF9.toInt(),
+            MediaContentTint.tintAtStrength(0xFFFFFFFF.toInt(), 0xFF90CAF9.toInt(), 0xFF0D47A1.toInt(), 100)
+        )
+        assertEquals(
+            0xFF0D47A1.toInt(),
+            MediaContentTint.tintAtStrength(0xFF1D1D1F.toInt(), 0xFF90CAF9.toInt(), 0xFF0D47A1.toInt(), 100)
+        )
+    }
+
+    @Test fun strengthOneStaysNearlyNeutral() {
+        val light = MediaContentTint.tintAtStrength(0xFFFFFFFF.toInt(), 0xFF90CAF9.toInt(), 0xFF0D47A1.toInt(), 1)
+        val dark = MediaContentTint.tintAtStrength(0xFF1D1D1F.toInt(), 0xFF90CAF9.toInt(), 0xFF0D47A1.toInt(), 1)
+        assertTrue(MediaContentTint.isLight(light))
+        assertFalse(MediaContentTint.isLight(dark))
+    }
+
+    @Test fun strengthPreservesAlpha() {
+        assertEquals(
+            0x80,
+            MediaContentTint.tintAtStrength(0x80FFFFFF.toInt(), 0xFF90CAF9.toInt(), 0xFF0D47A1.toInt(), 35) ushr 24
+        )
+    }
+
+    @Test fun accentBaseMovesTowardNeutralBelowFullStrength() {
+        val accent = 0xFF90CAF9.toInt()
+        val result = MediaContentTint.tintAtStrength(accent, accent, 0xFF0D47A1.toInt(), 1)
+        assertTrue(result != accent)
+        assertTrue(MediaContentTint.isLight(result))
+    }
+
+    @Test fun strengthConfigUsesNeutralBaseAtLowStrength() {
+        val config = NotificationMediaColorConfig(
+            textPrimary = 0xFF90CAF9.toInt(),
+            textSecondary = 0xCC90CAF9.toInt(),
+            backgroundStart = 0xFF101010.toInt(),
+            backgroundEnd = 0xFF202020.toInt()
+        )
+        val low = tintColorConfigStrength(config, 0xFF90CAF9.toInt(), 0xFF0D47A1.toInt(), 1)
+        assertTrue(MediaContentTint.isLight(low.textPrimary))
+        assertEquals(0xCC, low.textSecondary ushr 24)
+    }
 }

@@ -12,6 +12,7 @@ object MediaCardConstants {
     const val KEY_HOOK_NOTIFICATION_MEDIA_BACKGROUND_COLOR_ANIMATION = "hyperpull_media_background_color_animation"
     const val KEY_HOOK_NOTIFICATION_MEDIA_BACKGROUND_AUTO_INVERT = "hyperpull_media_background_auto_invert"
     const val KEY_HOOK_NOTIFICATION_MEDIA_SOFT_COVER_TONE = "hyperpull_media_soft_cover_tone"
+    const val KEY_HOOK_NOTIFICATION_MEDIA_TINT_STRENGTH = "hyperpull_media_tint_strength"
     const val KEY_HOOK_NOTIFICATION_MEDIA_AMBIENT_FLOW_MODE = "hyperpull_media_ambient_flow_mode"
     const val KEY_HOOK_NOTIFICATION_MEDIA_AMBIENT_FLOW_PAUSE_RESTORE_DEFAULT =
         "hyperpull_media_ambient_flow_pause_restore_default"
@@ -32,6 +33,8 @@ object MediaCardConstants {
         "hyperpull_island_media_background_auto_invert"
     const val KEY_HOOK_ISLAND_EXPANDED_MEDIA_SOFT_COVER_TONE =
         "hyperpull_island_media_soft_cover_tone"
+    const val KEY_HOOK_ISLAND_EXPANDED_MEDIA_TINT_STRENGTH =
+        "hyperpull_island_media_tint_strength"
     const val KEY_HOOK_ISLAND_EXPANDED_MEDIA_AMBIENT_FLOW_MODE =
         "hyperpull_island_media_ambient_flow_mode"
 
@@ -53,6 +56,10 @@ object MediaCardConstants {
 
     const val MEDIA_SOFT_COVER_TONE_LIGHT = 0
     const val MEDIA_SOFT_COVER_TONE_DARK = 1
+
+    const val MEDIA_TINT_STRENGTH_MIN = 1
+    const val MEDIA_TINT_STRENGTH_MAX = 100
+    const val MEDIA_TINT_STRENGTH_DEFAULT = 35
 
     const val NOTIFICATION_MEDIA_AMBIENT_FLOW_MODE_DISABLED = 0
     const val NOTIFICATION_MEDIA_AMBIENT_FLOW_MODE_DYNAMIC = 1

@@ -56,5 +56,9 @@ object MediaCardValues {
     fun clampBackgroundStyle(value: Int) = value.coerceIn(0, 5)
     fun clampBlur(value: Int) = value.coerceIn(1, 20)
     fun clampSoftCoverTone(value: Int) = value.coerceIn(0, 1)
+    fun clampTintStrength(value: Int) = value.coerceIn(
+        MediaCardConstants.MEDIA_TINT_STRENGTH_MIN,
+        MediaCardConstants.MEDIA_TINT_STRENGTH_MAX
+    )
     fun clampAmbientFlowMode(value: Int) = value.coerceIn(0, 3)
 }
