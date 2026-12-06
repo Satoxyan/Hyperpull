@@ -26,7 +26,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import io.github.satoxyan.hyperpull.settings.MediaCardConstants
 import io.github.satoxyan.hyperpull.mediacard.color.ColorExtractor
-import io.github.satoxyan.hyperpull.mediacard.color.tintColorConfig
+import io.github.satoxyan.hyperpull.mediacard.color.tintColorConfigStrength
 import io.github.satoxyan.hyperpull.mediacard.background.MediaFlowTone
 import io.github.satoxyan.hyperpull.mediacard.background.MediaSoftArtworkFactory
 import io.github.satoxyan.hyperpull.mediacard.background.MediaSoftPaletteExtractor
@@ -85,6 +85,7 @@ internal class NotificationMediaBackgroundRenderer(
         blurAmount: Int,
         autoInvert: Boolean,
         softCoverTone: Int,
+        tintStrength: Int,
         width: Int,
         height: Int
     ): RenderedNotificationMediaBackground? {
@@ -99,6 +100,7 @@ internal class NotificationMediaBackgroundRenderer(
             blurAmount,
             autoInvert,
             softCoverTone,
+            tintStrength,
             width,
             height
         )
@@ -112,6 +114,7 @@ internal class NotificationMediaBackgroundRenderer(
         blurAmount: Int,
         autoInvert: Boolean,
         softCoverTone: Int,
+        tintStrength: Int,
         width: Int,
         height: Int
     ): RenderedNotificationMediaBackground? {
@@ -129,6 +132,7 @@ internal class NotificationMediaBackgroundRenderer(
             blurAmount,
             autoInvert,
             softCoverTone,
+            tintStrength,
             width,
             height
         )
@@ -141,6 +145,7 @@ internal class NotificationMediaBackgroundRenderer(
         blurAmount: Int,
         autoInvert: Boolean,
         softCoverTone: Int,
+        tintStrength: Int,
         width: Int,
         height: Int
     ): RenderedNotificationMediaBackground? {
@@ -154,6 +159,7 @@ internal class NotificationMediaBackgroundRenderer(
             blurAmount,
             autoInvert,
             softCoverTone,
+            tintStrength,
             darkMode,
             width,
             height
@@ -166,7 +172,7 @@ internal class NotificationMediaBackgroundRenderer(
             source.recycle()
             return null
         }
-        val colors = colorConfig(style, profile, autoInvert, softCoverTone)
+        val colors = colorConfig(style, profile, autoInvert, softCoverTone, tintStrength)
         val result = when (style) {
             1 -> renderCoverArt(source, colors, darkMode, fingerprint, width, height)
             2 -> renderBlurredCover(source, colors, blurAmount, width, height)
@@ -185,7 +191,8 @@ internal class NotificationMediaBackgroundRenderer(
         style: Int,
         profile: ArtworkProfile,
         autoInvert: Boolean,
-        softCoverTone: Int
+        softCoverTone: Int,
+        tintStrength: Int
     ): NotificationMediaColorConfig {
         val palette = profile.palette
         val base = when (style) {
@@ -224,10 +231,10 @@ internal class NotificationMediaBackgroundRenderer(
             }
             else -> NotificationMediaColorConfig(Color.WHITE, Color.WHITE, Color.BLACK, Color.BLACK)
         }
-        // Linear gradient (style 4) memakai shade aksen langsung sebagai foreground,
-        // bukan campuran. Samakan semua style: tint 100% ke shade aksen yang
-        // luminansinya cocok dengan warna dasar (alpha lama tetap dipertahankan).
-        return tintColorConfig(base, palette.accent1[8], palette.accent1[2], ratio = 1f)
+        // 100 = shade aksen penuh seperti linear gradient; nilai lebih rendah
+        // mencampur dari dasar netral (putih/#1D1D1F) ke shade aksen yang
+        // luminansinya cocok. Alpha warna lama tetap dipertahankan.
+        return tintColorConfigStrength(base, palette.accent1[8], palette.accent1[2], tintStrength)
     }
 
     private fun renderCoverArt(
@@ -567,6 +574,7 @@ internal class NotificationMediaBackgroundRenderer(
         val blurAmount: Int,
         val autoInvert: Boolean,
         val softCoverTone: Int,
+        val tintStrength: Int,
         val darkMode: Boolean,
         val width: Int,
         val height: Int

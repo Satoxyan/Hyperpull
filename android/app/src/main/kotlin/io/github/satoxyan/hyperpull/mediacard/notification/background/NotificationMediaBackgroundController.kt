@@ -92,8 +92,9 @@ internal object NotificationMediaBackgroundController {
         val blurAmount = currentBlurAmount()
         val autoInvert = currentAutoInvert()
         val softCoverTone = currentSoftCoverTone()
+        val tintStrength = currentTintStrength()
         val artworkUpdated = readField(controller, "isArtWorkUpdate") == true
-        val token = "$style:$blurAmount:$autoInvert:$softCoverTone:$packageName:$width:$height"
+        val token = "$style:$blurAmount:$autoInvert:$softCoverTone:$tintStrength:$packageName:$width:$height"
         if (state.token == token && (state.customApplied || state.renderPending) && !artworkUpdated) {
             return
         }
@@ -106,7 +107,7 @@ internal object NotificationMediaBackgroundController {
             val rendered = runCatching {
                 renderer.render(
                     context, artwork, packageName, style, blurAmount,
-                    autoInvert, softCoverTone, width, height
+                    autoInvert, softCoverTone, tintStrength, width, height
                 )
             }.onFailure { error ->
                 HookLogger.e(TAG, "渲染通知中心媒体背景失败", error)
@@ -123,7 +124,8 @@ internal object NotificationMediaBackgroundController {
                 val current = states[controller]
                 if (
                     current !== state || current.request.get() != request ||
-                    currentStyle() != style || !isActive(controller)
+                    currentStyle() != style || currentTintStrength() != tintStrength ||
+                    !isActive(controller)
                 ) {
                     rendered.bitmap.recycle()
                     return@post
@@ -338,6 +340,14 @@ internal object NotificationMediaBackgroundController {
         MediaCardConstants.MEDIA_SOFT_COVER_TONE_LIGHT,
         MediaCardConstants.MEDIA_SOFT_COVER_TONE_DARK
     ) ?: MediaCardConstants.DEFAULT_HOOK_NOTIFICATION_MEDIA_SOFT_COVER_TONE
+
+    private fun currentTintStrength(): Int = prefs?.getInt(
+        MediaCardConstants.KEY_HOOK_NOTIFICATION_MEDIA_TINT_STRENGTH,
+        MediaCardConstants.MEDIA_TINT_STRENGTH_DEFAULT
+    )?.coerceIn(
+        MediaCardConstants.MEDIA_TINT_STRENGTH_MIN,
+        MediaCardConstants.MEDIA_TINT_STRENGTH_MAX
+    ) ?: MediaCardConstants.MEDIA_TINT_STRENGTH_DEFAULT
 
     private fun currentBlurAmount(): Int = prefs?.getInt(
         MediaCardConstants.KEY_HOOK_NOTIFICATION_MEDIA_BACKGROUND_BLUR,

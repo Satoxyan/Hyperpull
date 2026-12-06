@@ -373,7 +373,8 @@ internal object IslandExpandedMediaBackgroundController {
         val blurAmount = currentBlurAmount()
         val autoInvert = currentAutoInvert()
         val softCoverTone = currentSoftCoverTone()
-        val token = "$style:$blurAmount:$autoInvert:$softCoverTone:$packageName:$width:$height"
+        val tintStrength = currentTintStrength()
+        val token = "$style:$blurAmount:$autoInvert:$softCoverTone:$tintStrength:$packageName:$width:$height"
         if (
             targetState.customApplied && targetState.token == token &&
             targetState.lastArtwork === artwork
@@ -422,6 +423,7 @@ internal object IslandExpandedMediaBackgroundController {
                     blurAmount,
                     autoInvert,
                     softCoverTone,
+                    tintStrength,
                     width,
                     renderHeight
                 )
@@ -441,7 +443,7 @@ internal object IslandExpandedMediaBackgroundController {
             view.post {
                 if (
                     states[binder] !== binderState || targetState.request.get() != request ||
-                    currentStyle() != style || !isActive()
+                    currentStyle() != style || currentTintStrength() != tintStrength || !isActive()
                 ) {
                     rendered.bitmap.recycle()
                     presentationBitmap.recycle()
@@ -775,6 +777,14 @@ internal object IslandExpandedMediaBackgroundController {
         RootConstants.MEDIA_SOFT_COVER_TONE_LIGHT,
         RootConstants.MEDIA_SOFT_COVER_TONE_DARK
     ) ?: RootConstants.DEFAULT_HOOK_ISLAND_EXPANDED_MEDIA_SOFT_COVER_TONE
+
+    private fun currentTintStrength(): Int = prefs?.getInt(
+        RootConstants.KEY_HOOK_ISLAND_EXPANDED_MEDIA_TINT_STRENGTH,
+        RootConstants.MEDIA_TINT_STRENGTH_DEFAULT
+    )?.coerceIn(
+        RootConstants.MEDIA_TINT_STRENGTH_MIN,
+        RootConstants.MEDIA_TINT_STRENGTH_MAX
+    ) ?: RootConstants.MEDIA_TINT_STRENGTH_DEFAULT
 
     private fun currentBlurAmount(): Int = prefs?.getInt(
         RootConstants.KEY_HOOK_ISLAND_EXPANDED_MEDIA_BACKGROUND_BLUR,
