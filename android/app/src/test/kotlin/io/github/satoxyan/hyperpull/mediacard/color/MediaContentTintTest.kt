@@ -1,0 +1,56 @@
+package io.github.satoxyan.hyperpull.mediacard.color
+
+import io.github.satoxyan.hyperpull.mediacard.notification.background.NotificationMediaColorConfig
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class MediaContentTintTest {
+    @Test fun ratioZeroKeepsBase() {
+        assertEquals(0xFFFFFFFF.toInt(), MediaContentTint.tint(0xFFFFFFFF.toInt(), 0xFF0000FF.toInt(), 0f))
+    }
+
+    @Test fun ratioOneReturnsAccentWithBaseAlpha() {
+        assertEquals(0x80FF0000.toInt(), MediaContentTint.tint(0x8000FF00.toInt(), 0xFFFF0000.toInt(), 1f))
+    }
+
+    @Test fun alphaIsPreserved() {
+        val result = MediaContentTint.tint(0xCCFFFFFF.toInt(), 0xFF3366CC.toInt(), 0.2f)
+        assertEquals(0xCC, result ushr 24)
+    }
+
+    @Test fun lightTextStaysLight() {
+        val result = MediaContentTint.tintedText(
+            0xFFFFFFFF.toInt(), 0xFF90CAF9.toInt(), 0xFF0D47A1.toInt()
+        )
+        assertTrue(MediaContentTint.isLight(result))
+    }
+
+    @Test fun darkTextStaysDark() {
+        val result = MediaContentTint.tintedText(
+            0xFF1D1D1F.toInt(), 0xFF90CAF9.toInt(), 0xFF0D47A1.toInt()
+        )
+        assertFalse(MediaContentTint.isLight(result))
+    }
+
+    @Test fun secondaryAlphaSurvivesTintedText() {
+        val result = MediaContentTint.tintedText(
+            0xCCFFFFFF.toInt(), 0xFF90CAF9.toInt(), 0xFF0D47A1.toInt()
+        )
+        assertEquals(0xCC, result ushr 24)
+    }
+
+    @Test fun colorConfigOnlyChangesTextFields() {
+        val config = NotificationMediaColorConfig(
+            textPrimary = 0xFFFFFFFF.toInt(),
+            textSecondary = 0xCCFFFFFF.toInt(),
+            backgroundStart = 0xFF101010.toInt(),
+            backgroundEnd = 0xFF202020.toInt()
+        )
+        val tinted = tintColorConfig(config, 0xFF90CAF9.toInt(), 0xFF0D47A1.toInt())
+        assertEquals(0xFF101010.toInt(), tinted.backgroundStart)
+        assertEquals(0xFF202020.toInt(), tinted.backgroundEnd)
+        assertEquals(0xCC, tinted.textSecondary ushr 24)
+    }
+}
