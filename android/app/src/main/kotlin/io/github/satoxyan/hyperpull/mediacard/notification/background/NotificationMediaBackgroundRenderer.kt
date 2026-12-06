@@ -224,10 +224,10 @@ internal class NotificationMediaBackgroundRenderer(
             }
             else -> NotificationMediaColorConfig(Color.WHITE, Color.WHITE, Color.BLACK, Color.BLACK)
         }
-        // allShades urut gelap->terang: index 2 = shade 50 (gelap), index 8 = shade 600 (terang).
-        // Dasar terang dicampur ke shade terang, dasar gelap ke shade gelap; kalau dibalik
-        // hasilnya cuma mengubah terang/gelap (terlihat abu), bukan rona konten.
-        return tintColorConfig(base, palette.accent1[8], palette.accent1[2])
+        // Linear gradient (style 4) memakai shade aksen langsung sebagai foreground,
+        // bukan campuran. Samakan semua style: tint 100% ke shade aksen yang
+        // luminansinya cocok dengan warna dasar (alpha lama tetap dipertahankan).
+        return tintColorConfig(base, palette.accent1[8], palette.accent1[2], ratio = 1f)
     }
 
     private fun renderCoverArt(

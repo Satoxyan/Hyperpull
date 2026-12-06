@@ -54,6 +54,18 @@ class MediaContentTintTest {
         assertEquals(0xCC, tinted.textSecondary ushr 24)
     }
 
+    @Test fun fullAccentConfigUsesAccentForBothTextFields() {
+        val config = NotificationMediaColorConfig(
+            textPrimary = 0xFFFFFFFF.toInt(),
+            textSecondary = 0xCCFFFFFF.toInt(),
+            backgroundStart = 0xFF101010.toInt(),
+            backgroundEnd = 0xFF202020.toInt()
+        )
+        val full = tintColorConfig(config, 0xFF90CAF9.toInt(), 0xFF0D47A1.toInt(), ratio = 1f)
+        assertEquals(0xFF90CAF9.toInt(), full.textPrimary)
+        assertEquals(0xCC90CAF9.toInt(), full.textSecondary)
+    }
+
     @Test fun cardColorsTintKeepsAlphaAndContrast() {
         val colors = io.github.satoxyan.hyperpull.mediacard.island.CardColors(
             primaryText = 0xFFFFFFFF.toInt(),

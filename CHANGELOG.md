@@ -3,6 +3,16 @@
 Feature history for HyperPull. Versions before 0.3.0 are documented from the
 existing release notes.
 
+## 0.8.4
+
+- Media text, action buttons, seamless icon, and seekbar now use the cover
+  accent color at full strength in every notification and expanded-card
+  background style, matching the linear-gradient style instead of a faint
+  blend.
+- The accent shade is picked by the background luminance (shade 50 for light
+  backgrounds, shade 600 for dark ones), so contrast and the existing text
+  alpha are preserved.
+
 ## 0.8.3
 
 - Text, action buttons, seamless icon, and seekbar in the expanded media card

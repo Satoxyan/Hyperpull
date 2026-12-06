@@ -42,8 +42,8 @@ Permintaan pengguna: seluruh style dibuat sedikit ter-tint warna konten.
 
 ## Anti-goals
 
-- Kontras teks harus tetap terjaga: tint hanya ±20%, dan aksen dipilih dari
-  shade dengan luminansi yang sama dengan warna dasar.
+- Kontras teks harus tetap terjaga: aksen dipilih dari shade dengan luminansi
+  yang sama dengan warna dasar.
 - Tidak boleh menambah view overlay, filter, atau hook baru.
 
 ## Pendekatan
@@ -56,8 +56,9 @@ Di situ warna teks per-style dihitung ulang:
 
 1. Pakai warna teks style saat ini sebagai dasar (alpha dan aksen lama
    dipertahankan, supaya style 1 & 4 yang sudah beraksen penuh tidak berubah).
-2. Campur 20% aksen konten: `palette.accent1[8]` (shade 600, terang) untuk
-   dasar terang, `palette.accent1[2]` (shade 50, gelap) untuk dasar gelap.
+2. Pakai shade aksen langsung sebagai foreground, sama seperti style 4
+   (linear gradient): `palette.accent1[8]` (shade 600, terang) untuk dasar
+   terang, `palette.accent1[2]` (shade 50, gelap) untuk dasar gelap.
    `allShades` urut gelap→terang, jadi index 2 gelap dan index 8 terang.
 3. Alpha warna asli otomatis ikut karena warna dasar mempertahankannya.
 
@@ -77,7 +78,8 @@ berisiko merusak animasi dan ripple.
 
 ## Bagian yang diputuskan
 
-- Rasio tint 20%.
+- Foreground semua style = shade aksen langsung, sama seperti linear gradient
+  (style 4), bukan campuran persentase.
 - Aksen: `accent1` dari palette Monet yang sudah dipakai renderer.
 - Warna dasar = warna teks style saat ini; tint hanya menggeser rona, tidak
   mengganti aksen yang sudah ada.
