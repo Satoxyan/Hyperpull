@@ -3,6 +3,7 @@ package io.github.satoxyan.hyperpull.mediacard.color
 import io.github.satoxyan.hyperpull.mediacard.notification.background.NotificationMediaColorConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -139,7 +140,30 @@ class MediaContentTintTest {
         val dark = MediaContentTint.tintAtStrength(0xFF1D1D1F.toInt(), 0xFF90CAF9.toInt(), 0xFF0D47A1.toInt(), 1)
         assertTrue(MediaContentTint.isLight(light))
         assertFalse(MediaContentTint.isLight(dark))
+        assertTrue(channelDistance(light, 0xFFFFFFFF.toInt()) <= 4)
+        assertTrue(channelDistance(dark, 0xFF1D1D1F.toInt()) <= 4)
     }
+
+    @Test fun darkAccentConfigMovesTowardNeutralBelowFullStrength() {
+        val darkBase = 0xFF263238.toInt()
+        val config = NotificationMediaColorConfig(
+            textPrimary = darkBase,
+            textSecondary = 0xCC263238.toInt(),
+            backgroundStart = 0xFF101010.toInt(),
+            backgroundEnd = 0xFF202020.toInt()
+        )
+        val low = tintColorConfigStrength(config, 0xFF90CAF9.toInt(), 0xFF0D47A1.toInt(), 1)
+        assertNotEquals(darkBase, low.textPrimary)
+        assertFalse(MediaContentTint.isLight(low.textPrimary))
+        assertTrue(channelDistance(low.textPrimary, 0xFF1D1D1F.toInt()) <= 4)
+        assertEquals(0xCC, low.textSecondary ushr 24)
+    }
+
+    private fun channelDistance(a: Int, b: Int): Int = maxOf(
+        kotlin.math.abs(((a ushr 16) and 0xFF) - ((b ushr 16) and 0xFF)),
+        kotlin.math.abs(((a ushr 8) and 0xFF) - ((b ushr 8) and 0xFF)),
+        kotlin.math.abs((a and 0xFF) - (b and 0xFF))
+    )
 
     @Test fun strengthPreservesAlpha() {
         assertEquals(
