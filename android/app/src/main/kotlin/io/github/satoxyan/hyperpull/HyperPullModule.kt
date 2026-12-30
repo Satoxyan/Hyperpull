@@ -36,6 +36,11 @@ class HyperPullModule : XposedModule() {
 
         if (islandPlugin) {
             runCatching {
+                IslandWhitelistHook.install(this, param.defaultClassLoader)
+            }.onFailure {
+                HookLogger.e("HyperPull", "island whitelist hook failed: ${it.message}")
+            }
+            runCatching {
                 IslandExpandedMediaViewHooker.install(this, param.defaultClassLoader)
             }.onFailure {
                 HookLogger.e("HyperPull", "island expanded media view hooks failed: ${it.message}")
@@ -44,7 +49,6 @@ class HyperPullModule : XposedModule() {
         }
 
         MiniWindowWhitelistHook.install(this, param.defaultClassLoader)
-        IslandWhitelistHook.install(this)
         NotificationMediaCoverStyleHooker.hook(this, param.defaultClassLoader)
         NotificationMediaAmbientFlowHooker.hook(this, param.defaultClassLoader)
         runCatching {

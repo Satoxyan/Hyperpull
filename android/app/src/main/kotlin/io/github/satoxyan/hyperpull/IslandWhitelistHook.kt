@@ -13,9 +13,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * `miui.systemui.notification.NotificationSettingsManager#mediaIslandSupportMiniWindow(pkg)`
  * answers true only for packages listed in
  * `config_dynamic_island_miniwindow_media_whitelist` (Spotify and a few others).
- * The real class is loaded by the plugin's own ClassLoader, while the module's
- * default SystemUI loader only sees a shell class without that method, so the
- * load watcher below attaches the hook when the plugin loads the class.
+ * The real class is loaded by the plugin's own ClassLoader, so hook it directly from the
+ * plugin package callback instead of intercepting every ClassLoader.loadClass call.
  */
 internal object IslandWhitelistHook {
 
@@ -31,12 +30,22 @@ internal object IslandWhitelistHook {
     private val busy = ThreadLocal<Boolean>()
     private val allowed = AtomicInteger()
 
-    fun install(module: XposedModule) {
+    fun install(module: XposedModule, classLoader: ClassLoader) {
+        val target = TARGET_CLASSES.firstNotNullOfOrNull { name ->
+            runCatching { classLoader.loadClass(name) }.getOrNull()
+        }
+        if (target != null && installGate(module, target)) {
+            module.log(android.util.Log.INFO, TAG, "island gate hooked in plugin loader")
+            return
+        }
+        installLoadWatcher(module)
+    }
+
+    private fun installLoadWatcher(module: XposedModule) {
         val loadClass = runCatching {
             ClassLoader::class.java.getDeclaredMethod(
                 "loadClass",
                 String::class.java,
-                Boolean::class.javaPrimitiveType,
             )
         }.getOrNull()
 
@@ -65,14 +74,14 @@ internal object IslandWhitelistHook {
         }
     }
 
-    private fun installGate(module: XposedModule, clazz: Class<*>) {
+    private fun installGate(module: XposedModule, clazz: Class<*>): Boolean {
         synchronized(hookedClasses) {
-            if (!hookedClasses.add(clazz)) return
+            if (clazz in hookedClasses) return true
         }
 
-        val gate = clazz.declaredMethods.firstOrNull { isGateMethod(it) } ?: return
+        val gate = clazz.declaredMethods.firstOrNull { isGateMethod(it) } ?: return false
 
-        runCatching {
+        val hooked = runCatching {
             module.deoptimize(gate)
             module.hook(gate).intercept { chain ->
                 val packageName = chain.args.firstOrNull() as? String
@@ -85,7 +94,9 @@ internal object IslandWhitelistHook {
             module.log(android.util.Log.INFO, TAG, "island pull unlocked (${clazz.classLoader})")
         }.onFailure {
             module.log(android.util.Log.INFO, TAG, "hook island gate failed — ${it.message}")
-        }
+        }.isSuccess
+        if (hooked) synchronized(hookedClasses) { hookedClasses.add(clazz) }
+        return hooked
     }
 
     internal fun isGateMethod(method: Method): Boolean =

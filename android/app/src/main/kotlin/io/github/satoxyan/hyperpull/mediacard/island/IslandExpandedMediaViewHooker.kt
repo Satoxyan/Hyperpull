@@ -7,6 +7,7 @@ import io.github.satoxyan.hyperpull.util.HookLogger
 import io.github.libxposed.api.XposedInterface.Chain
 import io.github.libxposed.api.XposedInterface.Hooker
 import io.github.libxposed.api.XposedModule
+import io.github.satoxyan.hyperpull.IslandWhitelistHook
 import java.util.Collections
 import java.util.WeakHashMap
 
@@ -24,6 +25,9 @@ internal object IslandExpandedMediaViewHooker {
 
     fun install(module: XposedModule, cl: ClassLoader) {
         if (!hookedClassLoaders.add(cl)) return
+        runCatching { IslandWhitelistHook.install(module, cl) }.onFailure { error ->
+            HookLogger.w(TAG, "island whitelist hook failed: ${error.message}")
+        }
         installFakeTransition(module, cl)
         installMiniBar(module, cl)
         // NPE 位于插件 dex（与 DynamicIslandBaseContentView 同一个 class loader），
